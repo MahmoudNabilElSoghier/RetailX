@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RetailX - Retail Inventory Manager</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- ========== START HEADER ========== -->
+    <header>
+		<div class="navbar">
+			<div style="display: flex; align-items: center; justify-content: space-between; gap: 15px; padding-left: 10px;">
+				<button class="hamburger" id="hamburgerBtn"><span></span><span></span><span></span></button>
+				<a href="#" class="logo" id="homeLink"><div class="logo-icon"><i class="fas fa-boxes"></i></div><span>RetailX</span></a>
+			</div>
+			<div style="display: flex; align-items: center; justify-content: space-between; gap: 15px; padding-right: 10px;">
+				<span id="shiftStatusText" style="color: #94a3b8; font-size: 13px;">⚫ No shift</span>
+				<button class="language-toggle" id="languageToggle"><i class="fas fa-globe"></i> <span id="langText">العربية</span></button>
+				<button class="theme-toggle" id="themeToggle"><i class="fas fa-moon"></i></button>
+				<div class="user-dropdown" id="userDropdown">
+					<button class="user-btn"><i class="fas fa-user-circle"></i> <span id="userNameDisplay">Sign In</span> <i class="fas fa-chevron-down"></i></button>
+					<div class="dropdown-menu">
+						<a href="#" id="profileLink"><i class="fas fa-user"></i> <span id="profileText">My Profile</span></a>
+						<a href="#" id="settingsLink"><i class="fas fa-cog"></i> <span id="settingsLinkText">Settings</span></a>
+						<hr style="margin: 5px 0;">
+						<a href="#" id="signOutLink"><i class="fas fa-sign-out-alt"></i> <span id="signOutText">Sign Out</span></a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</header>
+	<!-- ========== END HEADER ========== -->
+
+	<!-- ========== CONTENT AREA (Sidebar + Main) ========== -->
+	<div class="content-area">
+		<!-- ========== START SIDEBAR NAVIGATION ========== -->
+		<nav class="sidebar" id="sidebar">
+			<a href="#" class="sidebar-item active" data-page="dashboardPage">
+				<i class="fas fa-chart-line"></i> <span id="navDashboardText">Dashboard</span> <span class="notification-badge" id="dashboardBadge">0</span>
+			</a>
+			<a href="#" class="sidebar-item" data-page="suppliersPage">
+				<i class="fas fa-truck"></i> <span id="navSuppliersText">Suppliers</span>
+			</a>
+			<a href="#" class="sidebar-item" data-page="inventoryPage">
+				<i class="fas fa-box-open"></i> <span id="navInventoryText">Inventory</span>
+			</a>
+			<a href="#" class="sidebar-item" data-page="salesPage">
+				<i class="fas fa-shopping-cart"></i> <span id="navSalesText">Sales</span>
+			</a>
+			<a href="#" class="sidebar-item" data-page="posPage">
+				<i class="fas fa-cash-register"></i> <span id="navPOSText">POS</span>
+			</a>
+			<a href="#" class="sidebar-item" data-page="cashiersPage">
+				<i class="fas fa-user-tie"></i> <span id="navCashiersText">Cashiers</span>
+			</a>
+			<a href="#" class="sidebar-item" data-page="reportsPage">
+				<i class="fas fa-chart-pie"></i> <span id="navReportsText">Reports</span>
+			</a>
+			<a href="#" class="sidebar-item" data-page="usersPage">
+				<i class="fas fa-users"></i> <span id="navUsersText">Users</span>
+			</a>
+		</nav>
+		<!-- ========== END SIDEBAR NAVIGATION ========== -->
+		
+		<!-- ========== START MAIN CONTENT AREA ========== -->
+		<div class="main-content">
+			<!-- ========== AUTH PAGE ========== -->
+			<section id="authPage" class="page">
+				<div class="auth-container">
+					<div class="auth-box">
+						<div style="text-align: center; margin-bottom: 30px;">
+							<div class="logo-icon" style="margin: 0 auto 20px; width: 60px; height: 60px;"><i class="fas fa-boxes"></i></div>
+							<h2 id="welcomeTitle">Welcome to RetailX</h2>
+							<p id="welcomeDesc">Sign in to access your inventory dashboard</p>
+						</div>
+						<div class="auth-tabs">
+							<button class="auth-tab active" id="signInTab"><span id="signInTabText">Sign In</span></button>
+							<button class="auth-tab" id="signUpTab"><span id="signUpTabText">Sign Up</span></button>
+						</div>
+						<form id="signInForm" class="auth-form active">
+							<div class="form-group"><label id="emailLabel">Email Address</label><input type="email" id="authEmail" class="form-control" placeholder="admin@retailx.com" required></div>
+							<div class="form-group"><label id="passwordLabel">Password</label><input type="password" id="authPassword" class="form-control" placeholder="Enter your password" required></div>
+							<button type="submit" class="btn btn-primary" style="width: 100%;"><i class="fas fa-sign-in-alt"></i> <span id="signInBtnText">Sign In</span></button>
+						</form>
+						<form id="signUpForm" class="auth-form">
+							<div class="form-group"><label id="fullNameLabel">Full Name</label><input type="text" id="signupName" class="form-control" required></div>
+							<div class="form-group"><label id="emailLabel2">Email Address</label><input type="email" id="signupEmail" class="form-control" required></div>
+							<div class="form-group"><label id="passwordLabel2">Password</label><input type="password" id="signupPassword" class="form-control" required></div>
+							<div class="form-group"><label id="confirmLabel">Confirm Password</label><input type="password" id="signupConfirmPassword" class="form-control" required></div>
+							<input type="hidden" id="signupRole" value="user">
+							<button type="submit" class="btn btn-success" style="width: 100%;"><i class="fas fa-user-plus"></i> <span id="createAccountText">Create Account</span></button>
+						</form>
+					</div>
+				</div>
+			</section>
+			<!-- ========== HOME PAGE ========== -->
+			<section id="homePage" class="page active">
+				<div class="hero">
+					<div class="container">
+						<h1 id="heroTitle">Transform Your Retail Business with Smart Inventory Management</h1>
+						<p id="heroDesc">RetailX automates inventory tracking, reduces stock discrepancies, and provides real-time insights for data-driven decisions.</p>
+						<div class="hero-btns">
+							<button class="btn btn-primary" id="getStartedBtn"><i class="fas fa-rocket"></i> <span id="getStartedText">Get Started</span></button>
+							<button class="btn btn-outline" id="watchDemoBtn"><i class="fas fa-play-circle"></i> <span id="watchDemoText">Watch Demo</span></button>
+						</div>
+					</div>
+				</div>
+				<div class="container">
+					<div class="section-title"><h2 id="featuresTitle">Key Features of RetailX</h2><p id="featuresDesc">Discover powerful tools designed to streamline your inventory management</p></div>
+					<div class="features-grid">
+						<div class="feature-card" data-feature="dashboard"><div class="feature-icon"><i class="fas fa-chart-line"></i></div><h3 id="feature1Title">Dashboard Analytics</h3><p id="feature1Desc">Visual charts and reports help you understand sales trends, product performance, and inventory turnover at a glance.</p><button class="btn btn-sm btn-outline feature-learn-more" data-feature="dashboard"><span id="learnMoreText">Learn More</span></button></div>
+						<div class="feature-card" data-feature="inventory"><div class="feature-icon"><i class="fas fa-boxes"></i></div><h3 id="feature2Title">Inventory Management</h3><p id="feature2Desc">Full control over your stock with real-time updates, low stock alerts, and automated reordering.</p><button class="btn btn-sm btn-outline feature-learn-more" data-feature="inventory"><span id="learnMoreText2">Learn More</span></button></div>
+						<div class="feature-card" data-feature="sales"><div class="feature-icon"><i class="fas fa-shopping-cart"></i></div><h3 id="feature3Title">Sales Processing</h3><p id="feature3Desc">Quick and easy sales processing with automatic inventory deduction and printable receipts.</p><button class="btn btn-sm btn-outline feature-learn-more" data-feature="sales"><span id="learnMoreText3">Learn More</span></button></div>
+						<div class="feature-card" data-feature="reports"><div class="feature-icon"><i class="fas fa-chart-pie"></i></div><h3 id="feature4Title">Reports & Analytics</h3><p id="feature4Desc">Generate detailed reports on sales, inventory, and profits. Export data to CSV for offline analysis.</p><button class="btn btn-sm btn-outline feature-learn-more" data-feature="reports"><span id="learnMoreText4">Learn More</span></button></div>
+						<div class="feature-card" data-feature="suppliers"><div class="feature-icon"><i class="fas fa-truck"></i></div><h3 id="feature5Title">Supplier Management</h3><p id="feature5Desc">Manage your suppliers, track lead times, and maintain product catalogs efficiently.</p><button class="btn btn-sm btn-outline feature-learn-more" data-feature="suppliers"><span id="learnMoreText5">Learn More</span></button></div>
+						<div class="feature-card" data-feature="settings"><div class="feature-icon"><i class="fas fa-cog"></i></div><h3 id="feature6Title">Customizable Settings</h3><p id="feature6Desc">Configure currency, notifications, security options, and backup settings to match your business needs.</p><button class="btn btn-sm btn-outline feature-learn-more" data-feature="settings"><span id="learnMoreText6">Learn More</span></button></div>
+					</div>
+					<div class="quick-links-container" style="background: var(--dark-card); border-radius: 12px; padding: 30px; margin: 40px auto 0; max-width: 1100px; width: 100%;">
+						<h3 style="text-align: center;" id="quickAccessTitle">Quick Access</h3>
+						<div class="quick-links-grid">
+							<div class="quick-link-item" id="quickDashboardBtn"><i class="fas fa-tachometer-alt"></i><h4 id="quickDashboardText">Dashboard</h4><p id="quickDashboardDesc">View key metrics</p></div>
+							<div class="quick-link-item" id="quickInventoryBtn"><i class="fas fa-boxes"></i><h4 id="quickInventoryText">Inventory</h4><p id="quickInventoryDesc">Manage stock</p></div>
+							<div class="quick-link-item" id="quickAddProductBtn"><i class="fas fa-plus-circle"></i><h4 id="quickAddProductText">Add Product</h4><p id="quickAddProductDesc">New items</p></div>
+							<div class="quick-link-item" id="quickLowStockBtn"><i class="fas fa-exclamation-triangle"></i><h4 id="quickLowStockText">Low Stock</h4><p id="quickLowStockDesc">Reorder needed</p></div>
+							<div class="quick-link-item" id="quickSalesReportBtn"><i class="fas fa-file-invoice-dollar"></i><h4 id="quickSalesReportText">Sales Report</h4><p id="quickSalesReportDesc">View analytics</p></div>
+							<div class="quick-link-item" id="quickSettingsBtn"><i class="fas fa-cog"></i><h4 id="quickSettingsText">Settings</h4><p id="quickSettingsDesc">Configure</p></div>
+							<div class="quick-link-item" id="quickSuppliersBtn"><i class="fas fa-truck"></i><h4 id="quickSuppliersText">Suppliers</h4><p id="quickSuppliersDesc">Manage vendors</p></div>
+							<div class="quick-link-item" id="quickReportsBtn"><i class="fas fa-chart-pie"></i><h4 id="quickReportsText">Reports</h4><p id="quickReportsDesc">Generate reports</p></div>
+							<div class="quick-link-item" id="quickProfileBtn"><i class="fas fa-user"></i><h4 id="quickProfileText">Profile</h4><p id="quickProfileDesc">Your account</p></div>
+						</div>
+					</div>
+				</div>
+			</section>
+			<!-- ========== DASHBOARD PAGE ========== -->
+			<section id="dashboardPage" class="page">
+				<div class="container">
+					<div class="dashboard-header"><h2 id="dashboardTitle">Dashboard Overview</h2><button class="btn btn-primary" id="refreshDashboard"><i class="fas fa-sync-alt"></i> <span id="refreshText">Refresh</span></button></div>
+					<div class="stats-grid">
+						<div class="stat-card"><h4 id="totalProductsLabel">Total Products</h4><div class="value" id="totalProducts">0</div></div>
+						<div class="stat-card warning"><h4 id="lowStockLabel">Low Stock Alerts</h4><div class="value" id="lowStock">0</div></div>
+						<div class="stat-card success"><h4 id="todaySalesLabel">Today's Sales</h4><div class="value" id="todaySales">$0</div></div>
+						<div class="stat-card danger"><h4 id="outOfStockLabel">Out of Stock</h4><div class="value" id="outOfStock">0</div></div>
+					</div>
+					<div class="dashboard-content" style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px;">
+						<div class="card">
+							<div class="card-header" style="display: flex; justify-content: space-between;">
+								<h3 id="inventoryStatusTitle">Inventory Status</h3><button class="btn btn-sm btn-outline" id="viewAllInventory"><span id="viewAllText">View All</span></button>
+							</div>
+							<div>
+								<table class="inventory-table sticky-header" id="dashboardInventoryTableMain">
+									<thead>
+										<tr>
+											<th>#</th>
+											<th data-sort="name"><span data-translate="productCol">Product</span> <span class="sort-arrow"></span></th>
+											<th data-sort="sku"><span data-translate="skuCol">SKU</span> <span class="sort-arrow"></span></th>
+											<th data-sort="quantity"><span data-translate="qtyCol">Quantity</span> <span class="sort-arrow"></span></th>
+											<th data-sort="status"><span data-translate="statusCol">Status</span> <span class="sort-arrow"></span></th>
+											<th><span data-translate="actionsCol">Actions</span></th>
+										</tr>
+										<tr id="dashboardFilterRow">
+											<th></th>    <!-- فاضي للترقيم -->
+											<th><input type="text" id="filterDashProduct" placeholder="Name"></th>
+											<th><input type="text" id="filterDashSKU" placeholder="SKU"></th>
+											<th><input type="number" id="filterDashQuantity" placeholder="Qty"></th>
+											<th>
+												<select id="filterDashStatus">
+													<option value="">All</option>
+													<option value="in">In Stock</option>
+													<option value="low">Low Stock</option>
+													<option value="out">Out of Stock</option>
+												</select>
+											</th>
+											<th></th>
+										</tr>
+									</thead>
+									<tbody id="dashboardInventoryTable"></tbody>
+								</table>
+							</div>
+						</div>
+						<div class="card"><h3 id="recentActivityTitle">Recent Activity</h3><ul class="activity-list" id="recentActivity"></ul></div>
+					</div>
+				</div>
+			</section>
+			<!-- ========== SUPPLIERS PAGE ========== -->
+			<section id="suppliersPage" class="page">
+				<div class="container">
+					<div class="dashboard-header"><h2 id="suppliersTitle">Supplier Management</h2><button class="btn btn-primary" id="addNewSupplier"><i class="fas fa-plus"></i> <span id="addSupplierText">Add Supplier</span></button></div>
+					<div class="card">
+						<h3 id="supplierListTitle">Supplier List</h3>
+						<div>
+							<table class="inventory-table sticky-header" id="suppliersTableMain">
+								<thead>
+									<tr>
+										<th>#</th>
+										<th><span data-translate="codeCol">Code</span></th>
+										<th data-sort="name"><span data-translate="supplierNameCol">Supplier Name</span> <span class="sort-arrow"></span></th>
+										<th data-sort="contact"><span data-translate="contactCol">Contact Person</span> <span class="sort-arrow"></span></th>
+										<th data-sort="email"><span data-translate="emailCol">Email</span> <span class="sort-arrow"></span></th>
+										<th data-sort="phone"><span data-translate="phoneCol">Phone</span> <span class="sort-arrow"></span></th>
+										<th><span data-translate="categoriesSuppliedCol">Categories Supplied</span></th>
+										<th><span data-translate="actionsCol">Actions</span></th>
+									</tr>
+									<tr id="supplierFilterRow">
+										<th></th>
+										<th></th>
+										<th><input type="text" id="filterSupplierName" placeholder="Supplier name"></th>
+										<th><input type="text" id="filterContact" placeholder="Contact"></th>
+										<th><input type="text" id="filterSupplierEmail" placeholder="Email"></th>
+										<th><input type="text" id="filterSupplierPhone" placeholder="Phone"></th>
+										<th><input type="text" id="filterProductsSupplied" placeholder="Category"></th>
+										<th></th>
+									</tr>
+								</thead>
+								<tbody id="suppliersTable"></tbody>
+							</table>
+							<div id="supplierPagination" class="pagination-container"></div>
+						</div>
+					</div>
+				</div>
+			</section>
+			<!-- ========== INVENTORY PAGE ========== -->
+			<section id="inventoryPage" class="page">
+				<div class="container">
+					<div class="dashboard-header"><h2 id="inventoryTitle">Inventory Management</h2><div><button class="btn btn-primary" id="addNewProduct"><i class="fas fa-plus"></i> <span id="addProductBtnText">Add Product</span></button><button class="btn btn-outline" id="importInventory"><i class="fas fa-file-import"></i> <span id="importText">Import</span></button></div></div>
+					<div class="card">
+						<div class="card-header" style="display: flex; justify-content: space-between;"><h3 id="productInventoryTitle">Product Inventory</h3><div><button class="btn btn-sm btn-outline" id="exportInventory"><i class="fas fa-file-export"></i> <span id="exportText">Export</span></button></div></div>
+						<input type="text" id="inventorySearch" class="form-control" placeholder="Search products..." style="margin-bottom: 20px;">
+						<div>
+								<table class="inventory-table sticky-header" id="inventoryTableMain">
+								<thead>
+									<tr>
+										<th>#</th>
+										<th><span data-translate="imageCol">Image</span></th>
+										<th data-sort="name"><span data-translate="productNameCol">Product Name</span> <span class="sort-arrow"></span></th>
+										<th><span data-translate="supplierCodeCol">Supplier Code</span></th>
+										<th data-sort="sku"><span data-translate="skuCol2">SKU</span> <span class="sort-arrow"></span></th>
+										<th data-sort="category"><span data-translate="categoryCol">Category</span> <span class="sort-arrow"></span></th>
+										<th data-sort="quantity"><span data-translate="qtyCol2">Quantity</span> <span class="sort-arrow"></span></th>
+										<th data-sort="reorderLevel"><span data-translate="reorderCol">Reorder Level</span> <span class="sort-arrow"></span></th>
+										<th data-sort="price"><span data-translate="priceCol">Price</span> <span class="sort-arrow"></span></th>
+										<th><span data-translate="avgCostCol">Avg Cost</span></th>
+										<th><span data-translate="totalValueCol">Total Value</span></th>
+										<th><span data-translate="locationCol">Location</span></th>
+										<th><span data-translate="receivedCol">Received</span></th>
+										<th><span data-translate="expiryCol">Expiry</span></th>
+										<th><span data-translate="stockStatusCol">Stock Status</span></th>
+										<th><span data-translate="activeCol">Active</span></th>
+										<th><span data-translate="actionsCol">Actions</span></th>
+									</tr>
+									<tr id="inventoryFilterRow">
+										<th></th>
+										<th></th>
+										<th><input type="text" id="filterProductName" placeholder="Name"></th>
+										<th></th>   <!-- فاضي لعدم الفلترة حالياً -->
+										<th><input type="text" id="filterSKU" placeholder="SKU"></th>
+										<th><input type="text" id="filterCategory" placeholder="Category"></th>
+										<th><input type="number" id="filterQuantity" placeholder="Qty"></th>
+										<th><input type="number" id="filterReorder" placeholder="Min"></th>
+										<th><input type="number" id="filterPrice" placeholder="Price" step="0.01"></th>
+										<th></th>
+										<th></th>
+										<th></th>
+										<th></th>
+										<th></th>
+										<th>
+											<select id="filterStatus">
+												<option value="">All</option>
+												<option value="in">In Stock</option>
+												<option value="low">Low Stock</option>
+												<option value="out">Out of Stock</option>
+											</select>
+										</th>
+										<th></th>
+										<th></th>
+									</tr>
+								</thead>
+								<tbody id="inventoryTable"></tbody>
+							</table>
+						</div>
+						<div id="inventoryPagination" class="pagination-container"></div>
+					</div>
+				</div>
+			</section>
+			<!-- ========== SALES PAGE ========== -->
+			<section id="salesPage" class="page">
+				<div class="container">
+					<div class="dashboard-header"><h2 id="salesTitle">Sales</h2><div><button class="btn btn-primary" id="addNewSale"><i class="fas fa-plus"></i> <span id="newSaleBtnText">New Sale</span></button></div></div>
+					<div class="stats-grid"><div class="stat-card"><h4 id="todaySalesLabel2">Today's Sales</h4><div class="value" id="todaySalesValue">$0</div></div><div class="stat-card"><h4 id="monthlyLabel">This Month</h4><div class="value" id="monthlySalesValue">$0</div></div><div class="stat-card"><h4 id="transactionsLabel">Transactions</h4><div class="value" id="transactionCount">0</div></div></div>
+					<div class="card">
+						<h3 id="recentSalesTitle">Recent Sales</h3>
+						<!--<div style="max-height: 60vh; overflow-y: auto;">-->
+							<div>
+								<table class="inventory-table sticky-header" id="salesTableMain">
+									<thead>
+										<tr>
+											<th>#</th>
+											<th data-sort="date"><span data-translate="dateCol">Date</span> <span class="sort-arrow"></span></th>
+											<th data-sort="id"><span data-translate="transIdCol">Invoice ID</span> <span class="sort-arrow"></span></th>
+											<th data-sort="customer"><span data-translate="customerCol">Customer</span> <span class="sort-arrow"></span></th>
+											<th data-sort="items"><span data-translate="itemsCol">Items</span> <span class="sort-arrow"></span></th>
+											<th data-sort="total"><span data-translate="totalCol">Total</span> <span class="sort-arrow"></span></th>
+											<th><span data-translate="categoryCol">Category</span></th>
+											<th data-sort="status"><span data-translate="statusCol">Status</span> <span class="sort-arrow"></span></th>
+											<th><span data-translate="actionsCol">Actions</span></th>
+										</tr>
+										<tr id="salesFilterRow">
+											<th></th>
+											<th><input type="text" id="filterSaleDate" placeholder="Date"></th>
+											<th><input type="text" id="filterTransID" placeholder="ID"></th>
+											<th><input type="text" id="filterCustomer" placeholder="Customer"></th>
+											<th><input type="text" id="filterItems" placeholder="Items"></th>
+											<th><input type="number" id="filterTotal" placeholder="Total" step="0.01"></th>
+											<th>
+												<select id="filterSaleCategory">
+													<option value="">All</option>
+												</select>
+											</th>
+											<th>
+												<select id="filterSaleStatus">
+													<option value="">All</option>
+													<option value="Completed">Completed</option>
+													<option value="Pending">Pending</option>
+												</select>
+											</th>
+											<th></th>
+										</tr>
+									</thead>
+									<tbody id="salesTable"></tbody>
+								</table>
+							</div>
+							<div id="salesPagination" class="pagination-container"></div>
+						<!-- </div> -->
+					</div>
+			</section>
+			<!-- ========== POS PAGE ========== -->
+			<section id="posPage" class="page">
+				<div class="container">
+					<div class="dashboard-header">
+						<h2><span id="posPageTitle">My Shift (POS)</span></h2>
+						<div style="display:flex; gap:10px;">
+							<button class="btn btn-success" id="posStartShift"><i class="fas fa-play"></i> <span id="startShiftText">Start Shift</span></button>
+							<button class="btn btn-danger" id="posEndShift" style="display:none;"><i class="fas fa-stop"></i> <span id="endShiftText">End Shift</span></button>
+							<span id="posShiftStatus" style="align-self:center; color:#10b981;"></span>
+							<button class="btn btn-primary" id="posNewSale"><i class="fas fa-plus"></i> <span id="newSalePosText">New Sale</span></button>
+						</div>
+					</div>
+					<div class="stats-grid">
+						<div class="stat-card"><h4><span id="shiftSalesLabel">Shift Sales</span></h4><div class="value" id="posTotalSales">$0.00</div></div>
+						<div class="stat-card"><h4><span id="invoicesLabel">Invoices</span></h4><div class="value" id="posTotalInvoices">0</div></div>
+						<div class="stat-card"><h4><span id="itemsSoldLabel">Items Sold</span></h4><div class="value" id="posTotalItems">0</div></div>
+					</div>
+					<div class="card">
+						<h3><span id="myShiftInvoicesTitle">My Shift Invoices</span></h3>
+						<table class="inventory-table sticky-header" id="posSalesTableMain">
+							<thead>
+								<tr>
+									<th>#</th>
+									<th><span data-translate="idCol">ID</span></th>
+									<th><span data-translate="dateCol">Date</span></th>
+									<th><span data-translate="customerCol">Customer</span></th>
+									<th><span data-translate="itemsCol">Items</span></th>
+									<th><span data-translate="totalCol">Total</span></th>
+									<th><span data-translate="actionsCol">Actions</span></th>
+								</tr>
+							</thead>
+							<tbody id="posSalesTable"></tbody>
+						</table>
+					</div>
+				</div>
+			</section>
+			<!-- ========== CASHIERS PAGE ========== -->
+			<section id="cashiersPage" class="page">
+				<div class="container">
+					<div class="dashboard-header">
+						<h2 id="cashiersTitle"> Cashiers Performance</h2>
+						<button class="btn btn-primary" id="refreshCashiers"><i class="fas fa-sync-alt"></i> <span id="refreshCashiersText">Refresh</span></button>
+					</div>
+					<h3><span id="liveActiveCashiersTitle">Live Active Cashiers</span></h3>
+					<div id="liveCashiersContainer"></div>	
+					<div class="card">
+						<div>
+							<table class="inventory-table sticky-header" id="cashiersTableMain">
+								<thead>
+									<tr>
+										<th>#</th>
+										<th id="cashierNameCol">Cashier Name</th>
+										<th id="cashierSalesCol">Total Sales</th>
+										<th id="cashierTransactionsCol">Transactions</th>
+										<th id="cashierLastSaleCol">Last Sale</th>
+										<th id="cashierActionsCol">Actions</th>
+									</tr>
+								</thead>
+								<br>
+								<tbody id="cashiersTable"></tbody>
+							</table>	
+						</div>
+					</div>
+				</div>
+			</section>
+			<!-- ========== REPORTS PAGE ========== -->
+			<section id="reportsPage" class="page">
+				<div class="container">
+					<div class="dashboard-header"><h2 id="reportsTitle">Reports & Analytics</h2><button class="btn btn-primary" id="generateReport"><i class="fas fa-chart-bar"></i> <span id="generateText">Generate Report</span></button></div>
+					
+					<!-- رسوم بيانية جديدة -->
+					<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px;">
+						<div class="card">
+							<h3 style="margin-bottom: 20px;" id="monthlySalesTitle">Monthly Sales</h3>
+							<canvas id="monthlySalesChart" height="250"></canvas>
+						</div>
+						<div class="card">
+							<h3 style="margin-bottom: 20px;" id="topProductsTitle">Top 5 Selling Products</h3>
+							<canvas id="topProductsChart" height="250"></canvas>
+						</div>
+					</div>
+
+					<!-- قسم التقارير القديم (محفوظ بالكامل) -->
+					<div class="card">
+						<div>
+							<h3 id="inventoryReportsTitle">Inventory Reports</h3>
+							<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 20px;">
+								<!-- Stock Summary with Category Filter -->
+								<div class="report-option">
+									<h4 id="report1Title">Stock Summary</h4>
+									<select id="stockCategoryFilter" class="report-filter-select">
+										<option value="" id="allCategoriesOption">All Categories</option>
+									</select>
+									<div class="report-actions">
+										<button class="btn btn-sm btn-outline view-report" data-report="stock">
+											<i class="fas fa-eye"></i> <span data-translate="viewBtnText">View</span>
+										</button>
+										<button class="btn btn-sm btn-outline download-report" data-report="stock">
+											<i class="fas fa-download"></i> <span data-translate="downloadBtnText">Download</span>
+										</button>
+										<button class="btn btn-sm btn-outline pdf-report" data-report="stock">
+											<i class="fas fa-file-pdf"></i> <span data-translate="pdfBtnText">PDF</span>
+										</button>
+									</div>
+								</div>
+								<div class="report-option">
+									<h4 id="report2Title">Low Stock Alert</h4>
+									<button class="btn btn-sm btn-outline view-report" data-report="lowstock">
+										<i class="fas fa-eye"></i> <span data-translate="viewBtnText">View</span>
+									</button> 
+									<button class="btn btn-sm btn-outline download-report" data-report="lowstock">
+										<i class="fas fa-download"></i> <span data-translate="downloadBtnText">Download</span>
+									</button>
+									<button class="btn btn-sm btn-outline pdf-report" data-report="lowstock">
+										<i class="fas fa-file-pdf"></i> <span data-translate="pdfBtnText">PDF</span>
+									</button>
+								</div>
+								<!-- Sales Report with Date Range Filter -->
+								<div class="report-option">
+									<h4 id="report3Title">Sales Report</h4>
+									<div class="report-date-fields">
+										<input type="date" id="salesDateFrom" placeholder="From">
+										<input type="date" id="salesDateTo" placeholder="To">
+									</div>
+									<div class="report-actions">
+										<button class="btn btn-sm btn-outline view-report" data-report="sales">
+											<i class="fas fa-eye"></i> <span data-translate="viewBtnText">View</span>
+										</button>
+										<button class="btn btn-sm btn-outline download-report" data-report="sales">
+											<i class="fas fa-download"></i> <span data-translate="downloadBtnText">Download</span>
+										</button>
+										<button class="btn btn-sm btn-outline pdf-report" data-report="sales">
+											<i class="fas fa-file-pdf"></i> <span data-translate="pdfBtnText">PDF</span>
+										</button>
+									</div>
+								</div>
+								<div class="report-option">
+									<h4 id="report4Title">Inventory Value</h4>
+									<button class="btn btn-sm btn-outline view-report" data-report="value">
+										<i class="fas fa-eye"></i> <span data-translate="viewBtnText">View</span>
+									</button>
+									<button class="btn btn-sm btn-outline download-report" data-report="value">
+										<i class="fas fa-download"></i> <span data-translate="downloadBtnText">Download</span>
+									</button>
+									<button class="btn btn-sm btn-outline pdf-report" data-report="value">
+										<i class="fas fa-file-pdf"></i> <span data-translate="pdfBtnText">PDF</span>
+									</button>
+								</div>
+								<div class="report-option">
+									<h4 id="report5Title">Top Selling</h4>
+									<div class="report-date-fields">
+										<input type="date" id="topSellingDateFrom" placeholder="From">
+										<input type="date" id="topSellingDateTo" placeholder="To">
+									</div>
+									<div class="report-actions">
+										<button class="btn btn-sm btn-outline view-report" data-report="topselling">
+											<i class="fas fa-eye"></i> <span data-translate="viewBtnText">View</span>
+										</button>
+										<button class="btn btn-sm btn-outline download-report" data-report="topselling">
+											<i class="fas fa-download"></i> <span data-translate="downloadBtnText">Download</span>
+										</button>
+										<button class="btn btn-sm btn-outline pdf-report" data-report="topselling">
+											<i class="fas fa-file-pdf"></i> <span data-translate="pdfBtnText">PDF</span>
+										</button>
+									</div>
+								</div>
+								<div class="report-option">
+									<h4 id="report6Title">Supplier Performance</h4>
+									<button class="btn btn-sm btn-outline view-report" data-report="supplier">
+										<i class="fas fa-eye"></i> <span data-translate="viewBtnText">View</span>
+									</button>
+									<button class="btn btn-sm btn-outline download-report" data-report="supplier">
+										<i class="fas fa-download"></i> <span data-translate="downloadBtnText">Download</span>
+									</button>
+									<button class="btn btn-sm btn-outline pdf-report" data-report="supplier">
+										<i class="fas fa-file-pdf"></i> <span data-translate="pdfBtnText">PDF</span>
+									</button>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
+			<!-- ========== USERS PAGE ========== -->
+			<section id="usersPage" class="page">
+				<div class="container">
+					<div class="dashboard-header">
+						<h2 id="usersTitle">User Management</h2>
+					</div>
+					<div class="card" style="overflow-y: auto;">
+						<h3 id="userListTitle">All Users</h3>
+						<div>
+							<table class="inventory-table sticky-header" id="usersTableMain">
+								<thead>
+									<tr>
+										<th>#</th>
+										<th data-sort="id"><span data-translate="idCol">ID</span> <span class="sort-arrow"></span></th>
+										<th data-sort="name"><span data-translate="nameCol">Name</span> <span class="sort-arrow"></span></th>
+										<th data-sort="email"><span data-translate="emailCol">Email</span> <span class="sort-arrow"></span></th>
+										<th data-sort="role"><span data-translate="roleCol">Role</span> <span class="sort-arrow"></span></th>
+										<th data-sort="status"><span data-translate="statusCol">Status</span> <span class="sort-arrow"></span></th>
+										<th><span data-translate="changeRoleCol">Change Role</span></th>
+										<th data-sort="created_at"><span data-translate="createdAtCol">Created At</span> <span class="sort-arrow"></span></th>
+										<th data-sort="last_login"><span data-translate="lastLoginCol">Last Login</span> <span class="sort-arrow"></span></th>
+										<th data-sort="branch"><span data-translate="branchCol">Branch</span> <span class="sort-arrow"></span></th>
+										<th><span data-translate="actionsCol">Actions</span></th>
+									</tr>
+									<tr id="filterRow">
+										<th></th>
+										<th><input type="text" id="filterId" placeholder="ID" style="width:80px;"></th>
+										<th><input type="text" id="filterName" placeholder="Name"></th>
+										<th><input type="text" id="filterEmail" placeholder="Email"></th>
+										<th>
+											<select id="filterRole">
+												<option value="">All</option>
+												<option value="user">user</option>
+												<option value="viewer">viewer</option>
+												<option value="sales">sales</option>
+												<option value="cashier">cashier</option>
+												<option value="clerk">clerk</option>
+												<option value="administrator">administrator</option>
+											</select>
+										</th>
+										<th>
+											<select id="filterStatus">
+												<option value="">All</option>
+												<option value="active">Active</option>
+												<option value="disabled">Disabled</option>
+											</select>
+										</th>
+										<th></th>
+										<th></th>
+										<th></th>
+										<th></th>
+										<th></th>
+									</tr>
+								</thead>
+								<tbody id="usersTable"></tbody>
+							</table>	
+						</div>
+						<div id="userPagination" class="pagination-container"></div>
+					</div>
+				</div>
+			</section>
+			<!-- ========== SETTINGS PAGE ========== -->
+			<section id="settingsPage" class="page">
+				<div class="container">
+					<div class="dashboard-header"><h2 id="settingsTitle">Settings</h2><button class="btn btn-primary" id="saveSettings"><i class="fas fa-save"></i> <span id="saveText">Save Changes</span></button></div>
+					<div class="settings-container">
+						<div class="settings-sidebar">
+							<a href="#" class="settings-nav active" data-section="general"><i class="fas fa-cog"></i> <span id="generalSettingsText">General Settings</span></a>
+							<a href="#" class="settings-nav" data-section="notifications"><i class="fas fa-bell"></i> <span id="notificationSettingsText">Notification Settings</span></a>
+							<a href="#" class="settings-nav" data-section="inventory"><i class="fas fa-boxes"></i> <span id="inventorySettingsText">Inventory Settings</span></a>
+							<a href="#" class="settings-nav" data-section="security"><i class="fas fa-shield-alt"></i> <span id="securitySettingsText">Security Settings</span></a>
+							<a href="#" class="settings-nav" data-section="backup"><i class="fas fa-database"></i> <span id="backupSettingsText">Backup & Restore</span></a>
+						</div>
+						<div class="settings-content">
+							<div class="settings-section active" id="generalSettings"><h3 id="generalSettingsTitle">General Settings</h3><div class="form-group"><label id="storeNameLabel">Store Name</label><input type="text" id="storeName" class="form-control" value="RetailX Electronics Store"></div><div class="form-group"><label id="storeEmailLabel">Store Email</label><input type="email" id="storeEmail" class="form-control" value="contact@retailx.com"></div><div class="form-group"><label id="storePhoneLabel">Store Phone</label><input type="tel" id="storePhone" class="form-control" value="(555) 123-4567"></div><div class="form-group"><label id="currencyLabel">Currency</label><select id="currencySelect" class="form-control"><option value="$">USD ($)</option><option value="€">EUR (€)</option><option value="£">GBP (£)</option><option value="E£">EGP (E£)</option></select></div><div class="form-group"><label id="timezoneLabel">Timezone</label><select id="timezone" class="form-control"><option>Eastern Time (ET)</option><option>Central Time (CT)</option><option>Mountain Time (MT)</option><option>Pacific Time (PT)</option></select></div></div>
+							<div class="settings-section" id="notificationsSettings"><h3 id="notificationsTitle">Notification Settings</h3><div class="form-group"><label><input type="checkbox" id="emailNotifications" checked> <span id="emailNotifText">Enable Email Notifications</span></label></div><div class="form-group"><label><input type="checkbox" id="lowStockAlerts" checked> <span id="lowStockAlertText">Low Stock Alerts</span></label></div><div class="form-group"><label><input type="checkbox" id="dailyReports" checked> <span id="dailyReportText">Daily Sales Reports</span></label></div><div class="form-group"><label><input type="checkbox" id="weeklyReports"> <span id="weeklyReportText">Weekly Inventory Reports</span></label></div><div class="form-group"><label id="notifEmailLabel">Notification Email</label><input type="email" id="notificationEmail" class="form-control" value="admin@retailx.com"></div></div>
+							<div class="settings-section" id="inventorySettings"><h3 id="inventorySettingsTitle">Inventory Settings</h3><div class="form-group"><label id="defaultReorderLabel">Default Reorder Level</label><input type="number" id="defaultReorderLevel" class="form-control" value="5" min="1"></div><div class="form-group"><label id="autoReorderLabel">Auto-Reorder Percentage</label><input type="number" id="autoReorder" class="form-control" value="20" min="0" max="100"></div><div class="form-group"><label id="stockMethodLabel">Stock Update Method</label><select id="stockUpdateMethod" class="form-control"><option>Manual Entry</option><option selected>Barcode Scanner</option><option>RFID Scanner</option></select></div><div class="form-group"><label><input type="checkbox" id="allowNegativeStock"> <span id="allowNegativeText">Allow Negative Stock</span></label></div><div class="form-group"><label><input type="checkbox" id="autoGenerateSKU" checked> <span id="autoSkuText">Auto-generate SKU</span></label></div></div>
+							<div class="settings-section" id="securitySettings"><h3 id="securitySettingsTitle">Security Settings</h3><div class="form-group"><label id="sessionTimeoutLabel">Session Timeout (minutes)</label><input type="number" id="sessionTimeout" class="form-control" value="30" min="5" max="240"></div><div class="form-group"><label><input type="checkbox" id="twoFactorAuth"> <span id="twoFactorText">Enable Two-Factor Authentication</span></label></div><div class="form-group"><label><input type="checkbox" id="loginAlerts" checked> <span id="loginAlertText">Login Attempt Alerts</span></label></div><div class="form-group"><label id="passwordExpiryLabel">Password Expiry (days)</label><input type="number" id="passwordExpiry" class="form-control" value="90" min="7" max="365"></div><div class="form-group"><label id="minPasswordLabel">Minimum Password Length</label><input type="number" id="minPasswordLength" class="form-control" value="8" min="6" max="20"></div></div>
+							<div class="settings-section" id="backupSettings"><h3 id="backupSettingsTitle">Backup & Restore</h3><div class="form-group"><label id="lastBackupLabel">Last Backup</label><div id="lastBackupDate">Not yet backed up</div></div><div class="form-group"><button class="btn btn-primary" id="createBackup"><i class="fas fa-download"></i> <span id="createBackupText">Create Backup Now</span></button> <button class="btn btn-outline" id="restoreBackup"><i class="fas fa-upload"></i> <span id="restoreBackupText">Restore from Backup</span></button></div><div class="form-group"><label><input type="checkbox" id="autoBackup" checked> <span id="autoBackupText">Automatic Daily Backup</span></label></div><div class="form-group"><label id="backupTimeLabel">Backup Time</label><input type="time" id="backupTime" class="form-control" value="02:00"></div></div>
+						</div>
+					</div>
+				</div>
+			</section>
+		</div>
+		<!-- ========== END MAIN CONTENT AREA ========== -->
+	</div>
+	<!-- ========== END CONTENT AREA ========== -->
+
+    <!-- ========== START MODALS ========== -->
+		<!-- Add Supplier Modal  -->
+		<div class="modal" id="addSupplierModal">
+			<div class="modal-content" style="max-width: 1000px; max-height: 85vh; overflow-y: auto;">
+				<div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+					<h3><i class="fas fa-truck"></i> <span id="supplierModalTitle">Add New Supplier</span></h3>
+					<button class="close-modal" style="background:none;border:none;font-size:24px;cursor:pointer;">&times;</button>
+				</div>
+				<div class="form-group"><label id="supplierNameLabel">Supplier Name *</label><input type="text" id="supplierNameInput" class="form-control" placeholder="ABC Electronics"></div>
+				<div class="form-group"><label id="supplierCodeLabel">Supplier Code</label><input type="text" id="supplierCodeDisplay" class="form-control" readonly></div>
+				<div class="form-group"><label id="supplierContactLabel">Contact Person</label><input type="text" id="supplierContactInput" class="form-control" placeholder="John Doe"></div>
+				<div class="form-group"><label id="supplierEmailLabel">Email *</label><input type="email" id="supplierEmailInput" class="form-control" placeholder="contact@example.com"></div>
+				<div class="form-group"><label id="supplierPhoneLabel">Phone *</label><input type="text" id="supplierPhoneInput" class="form-control" placeholder="+1 555 123-4567"></div>
+				<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+					<div class="form-group"><label id="address1Label">Address 1</label><input type="text" id="supplierAddress1" class="form-control" placeholder="Street address"></div>
+					<div class="form-group"><label id="address2Label">Address 2</label><input type="text" id="supplierAddress2" class="form-control" placeholder="City, State, ZIP"></div>
+				</div>
+				<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+					<div class="form-group"><label id="websiteLabel">Website</label><input type="url" id="supplierWebsite" class="form-control" placeholder="https://..."></div>
+					<div class="form-group"><label id="paymentTermsLabel">Payment Terms</label><input type="text" id="supplierPaymentTerms" class="form-control" placeholder="Net 30 days"></div>
+				</div>
+				<div class="form-group">
+					<label id="categoriesSuppliedLabel">Categories Supplied</label>
+					<div style="display:flex; gap:8px; margin-top:6px;">
+						<input type="text" id="newCategoryInput" class="form-control" placeholder="Add new category..." style="flex:1;">
+						<button type="button" class="btn btn-sm btn-outline" id="addNewCategoryBtn"><i class="fas fa-plus"></i></button>
+					</div>
+					<div class="multi-select-container" id="categoriesSuppliedContainer">
+						<input type="text" class="form-control multi-select-search" placeholder="Search categories...">
+						<div class="multi-select-options" id="categoriesSuppliedOptions"></div>
+					</div>
+					<small style="color:#94a3b8;"><span id="clickSelectHint">Click to select/deselect</span></small>
+				</div>
+				<div class="form-group">
+					<label id="supplierDocsLabel">Supplier Documents</label>
+					<table class="sale-items-table" id="supplierDocsTable">
+						<thead>
+							<tr>
+								<th id="docTypeCol">Document Type</th>
+								<th id="docNumberCol">Document Number</th>
+								<th id="issueDateCol">Issue Date</th>
+								<th id="expiryDateCol">Expiry Date</th>
+								<th id="fileCol">File</th>
+								<th></th>
+							</tr>
+						</thead>
+						<tbody id="supplierDocsBody"></tbody>
+					</table>
+					<button class="btn btn-sm btn-outline" id="addDocRowBtn" style="margin-top:6px;"><i class="fas fa-plus"></i> <span id="addDocBtn">Add Document</span></button>
+					<small style="color:#94a3b8;"><span id="docAcceptedHint">Accepted: images, PDF. Max 5MB.</span></small>
+				</div>
+				<div class="form-group"><label id="leadTimeLabel">Lead Time (days)</label><input type="number" id="supplierLeadTimeInput" class="form-control" value="5" min="1"></div>
+				<div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+					<button class="btn btn-outline close-modal"><span data-translate="cancelBtnText">Cancel</span></button>
+					<button class="btn btn-success" id="submitSupplier"><span id="saveSupplierBtnText">Save Supplier</span></button>
+				</div>
+			</div>
+		</div>
+		<!-- Add Product Modal -->
+		<div class="modal" id="addProductModal">
+			<div class="modal-content" style="max-width: 700px; max-height: 85vh; overflow-y: auto;">
+				<div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+					<h3 id="addProductModalTitle">Add New Product</h3>
+					<button class="close-modal" style="background:none;border:none;font-size:24px;cursor:pointer;">&times;</button>
+				</div>
+				<div class="form-group"><label id="productNameLabel">Product Name *</label><input type="text" id="productName" class="form-control"></div>
+				<div class="form-group"><label id="productSkuLabel">SKU *</label><input type="text" id="productSKU" class="form-control"></div>
+				<div class="form-group"><label id="productCategoryLabel">Category</label><select id="productCategory" class="form-control"></select></div>
+				<div class="form-group"><label id="productSupplierLabel">Supplier</label><select id="productSupplier" class="form-control"></select></div>
+				<div class="form-group"><label id="productQuantityLabel">Initial Quantity *</label><input type="number" id="productQuantity" class="form-control" value="10" min="0"></div>
+				<div class="form-group"><label id="productReorderLabel">Reorder Level *</label><input type="number" id="reorderLevel" class="form-control" value="5" min="1"></div>
+				<div class="form-group"><label id="productPriceLabel">Price *</label><input type="number" id="productPrice" class="form-control" step="0.01" value="15.00" min="0"></div>
+				<div class="form-group"><label id="descriptionLabel">Description</label><textarea id="productDescription" class="form-control" rows="2"></textarea></div>
+				<div class="form-group"><label id="imageLabel">Image</label><input type="file" id="productImage" class="form-control" accept="image/*"></div>
+				<div class="form-group"><label id="locationLabel">Location</label><input type="text" id="productLocation" class="form-control"></div>
+				<div class="form-group"><label id="receivedDateLabel">Received Date</label><input type="date" id="productReceivedDate" class="form-control"></div>
+				<div class="form-group"><label id="expiryDateLabel">Expiry Date</label><input type="date" id="productExpiryDate" class="form-control"></div>
+				<div class="form-group"><label><input type="checkbox" id="productActive" checked> <span id="activeLabel">Active</span></label></div>
+				<div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+					<button class="btn btn-outline close-modal"><span data-translate="cancelBtnText">Cancel</span></button>
+					<button class="btn btn-success" id="submitProduct"><span id="addProductBtnModalText">Add Product</span></button>
+				</div>
+			</div>
+		</div>
+		<!-- Edit Product Modal (Full Edit) -->
+		<div class="modal" id="editProductModal">
+			<div class="modal-content" style="max-width: 700px; max-height: 85vh; overflow-y: auto;">
+				<div style="display: flex; justify-content: space-between; margin-bottom: 20px; position: sticky; top: 0; background: var(--dark-card); z-index: 10;">
+					<h3><i class="fas fa-edit"></i> <span id="editProductModalTitle">Edit Product</span></h3>
+					<button class="close-modal" style="background:none;border:none;font-size:24px;cursor:pointer;">&times;</button>
+				</div>
+				<input type="hidden" id="editProductId">
+				
+				<div class="form-group"><label id="productNameLabel2">Product Name *</label><input type="text" id="editProductName" class="form-control"></div>
+				<div class="form-group"><label id="productSkuLabel2">SKU *</label><input type="text" id="editProductSKU" class="form-control"></div>
+				<div class="form-group"><label id="productCategoryLabel2">Category</label><select id="editProductCategory" class="form-control"></select></div>
+				<div class="form-group"><label id="productSupplierLabel2">Supplier</label><select id="editProductSupplier" class="form-control"></select></div>
+				<div class="form-group"><label id="productPriceLabel2">Price *</label><input type="number" id="editProductPrice" class="form-control" step="0.01" min="0"></div>
+				<div class="form-group"><label id="unitCostLabel">Unit Cost</label><input type="number" id="editUnitCost" class="form-control" step="0.01" min="0"></div>
+				<div class="form-group"><label id="productReorderLabel2">Reorder Level *</label><input type="number" id="editReorderLevel" class="form-control" min="1"></div>
+				<div class="form-group"><label id="currentStockLabel">Current Stock</label><input type="number" id="editCurrentStock" class="form-control" readonly></div>
+				<div class="form-group"><label id="newStockLabel">New Stock Quantity</label><input type="number" id="editNewStock" class="form-control" value="0" min="0"></div>
+				<div class="form-group"><label id="descriptionLabel2">Description</label><textarea id="editProductDescription" class="form-control" rows="2"></textarea></div>
+				<div class="form-group"><label id="locationLabel2">Location</label><input type="text" id="editProductLocation" class="form-control"></div>
+				<div class="form-group"><label id="receivedDateLabel2">Received Date</label><input type="date" id="editProductReceivedDate" class="form-control"></div>
+				<div class="form-group"><label id="expiryDateLabel2">Expiry Date</label><input type="date" id="editProductExpiryDate" class="form-control"></div>
+				<div class="form-group"><label><input type="checkbox" id="editProductActive"> <span id="activeLabel2">Active</span></label></div>
+				<div class="form-group"><label id="imageLabel2">Image</label><input type="file" id="editProductImage" class="form-control" accept="image/*"></div>
+				
+				<!-- Stock Status -->
+				<div class="form-group" style="text-align: center; margin-top: 15px;">
+					<div id="editStockStatus" style="font-size: 1.2rem; padding: 8px; border-radius: 6px; background: var(--dark-bg); color: var(--primary);">—</div>
+				</div>
+
+				<div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+					<button class="btn btn-outline close-modal"><span id="cancelBtnText2">Cancel</span></button>
+					<button class="btn btn-success" id="saveProductChanges"><span id="saveChangesBtnText">Save Changes</span></button>
+				</div>
+			</div>
+		</div>
+		<!-- Invoice details model -->
+		<div class="modal" id="invoiceDetailModal">
+			<div class="modal-content" style="max-width: 950px; max-height: 80vh; overflow-y: auto;">
+				<div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary); padding-bottom: 15px; margin-bottom: 20px;">
+					<h2 style="margin:0;"><span id="invoiceDetailTitle">Invoice Details</span></h2>
+					<button class="close-modal" style="background:none;border:none;font-size:24px;cursor:pointer;">&times;</button>
+				</div>
+				<div id="invoiceDetailContent"></div>
+				<div style="text-align: right; margin-top: 20px;">
+					<button class="btn btn-primary" id="printInvoiceBtn"><i class="fas fa-print"></i> <span id="printInvoiceBtnText">Print Invoice</span></button>
+					<button class="btn btn-danger" id="pdfInvoiceBtn"><i class="fas fa-file-pdf"></i> <span id="downloadPdfBtnText">Download PDF</span></button>
+					<button class="btn btn-outline close-modal"><span data-translate="closeBtnText">Close</span></button>
+				</div>
+			</div>
+		</div>
+		<!-- Cashier Sales Details Modal -->
+		<div class="modal" id="cashierSalesModal">
+			<div class="modal-content" style="max-width: 950px; max-height: 80vh; overflow-y: auto;">
+				<div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary); padding-bottom: 15px; margin-bottom: 20px;">
+					<h2 id="cashierSalesModalTitle">Sales of Cashier</h2>
+					<button class="close-modal" style="background:none;border:none;font-size:24px;cursor:pointer;">&times;</button>
+				</div>
+				<div id="cashierSalesContent"></div>
+				<div style="text-align: right; margin-top: 20px;">
+					<button class="btn btn-outline close-modal"><span data-translate="closeBtnText">Close</span></button>
+				</div>
+			</div>
+		</div>
+		<!-- New Sale Modal (Multi-Product) -->
+		<div class="modal" id="newSaleModal">
+			<div class="modal-content" style="max-width: 850px; max-height: 85vh; overflow-y: auto;">
+				<div style="display: flex; justify-content: space-between; margin-bottom: 20px; position: sticky; top: 0; background: var(--dark-card); z-index: 10;">
+					<h3 id="newSaleModalTitle">Create New Sale</h3>
+					<button class="close-modal" style="background:none;border:none;font-size:24px;cursor:pointer;">&times;</button>
+				</div>
+				<div class="form-group"><label id="customerNameLabel">Customer Name</label><input type="text" id="saleCustomer" class="form-control" value="Walk-in Customer"></div>
+				<div class="form-group" style="display:flex; align-items:center; gap:10px;">
+					<label style="margin:0; white-space:nowrap;" id="dateLabel">Date</label>
+					<input type="datetime-local" id="saleDate" class="form-control" style="flex:1;">
+					<button type="button" class="btn btn-sm btn-outline" id="fillTodayBtn"><span id="todayBtnText">Today</span></button>
+				</div>
+				<table class="sale-items-table" id="saleItemsTable">
+					<thead>
+						<tr>
+							<th style="width:30%;"><span data-translate="productCol">Product</span></th>
+							<th style="width:14%;"><span data-translate="categoryCol">Category</span></th>
+							<th style="width:8%;"><span data-translate="stockCol">Stock</span></th>
+							<th style="width:8%;"><span data-translate="qtyCol">Qty</span></th>
+							<th style="width:12%;"><span data-translate="unitPriceCol">Unit Price</span></th>
+							<th style="width:12%;"><span data-translate="totalCol">Total</span></th>
+							<th style="width:16%;"></th>
+						</tr>
+					</thead>
+					<tbody id="saleItemsBody"></tbody>
+				</table>
+				<button class="btn btn-sm btn-outline" id="addSaleItemBtn" style="margin-bottom:15px;"><i class="fas fa-plus"></i> <span id="addProductBtn">Add Product</span></button>
+				<div style="display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-bottom:15px;">
+					<div class="form-group"><label id="taxLabel">Tax (%)</label><input type="number" id="saleTax" class="form-control" value="0" min="0" max="100" oninput="updateSaleTotal()"></div>
+					<div class="form-group"><label id="discountLabel">Discount (%)</label><input type="number" id="saleDiscount" class="form-control" value="0" min="0" max="100" oninput="updateSaleTotal()"></div>
+					<div class="form-group"><label id="paymentMethodLabel">Payment Method</label><select id="salePaymentMethod" class="form-control"><option id="cashOption">Cash</option><option id="cardOption">Card</option><option id="creditOption">Credit</option></select></div>
+				</div>
+				<div class="form-group"><label id="notesLabel">Notes</label><input type="text" id="saleNotes" class="form-control" placeholder="Any notes..."></div>
+				<div style="text-align:right; font-size:18px; margin-bottom:15px;">
+					<span id="totalLabel">Total:</span> <strong id="saleGrandTotal">$0.00</strong>
+				</div>
+				<div style="display: flex; gap: 10px; justify-content: flex-end; position: sticky; bottom: 0; background: var(--dark-card); padding-top: 10px; z-index: 10;">
+					<button class="btn btn-outline close-modal"><span data-translate="cancelBtnText">Cancel</span></button>
+					<button class="btn btn-success" id="processSale"><span id="processSaleBtnText">Process Sale</span></button>
+				</div>
+			</div>
+		</div>
+		<!-- Report View Modal -->
+		<div class="modal" id="reportViewModal">
+			<div class="modal-content">
+				<div style="display: flex; justify-content: space-between; margin-bottom: 20px;"><h3 id="reportTitle">Report</h3><button class="close-modal" style="background:none;border:none;font-size:24px;cursor:pointer;">&times;</button></div>
+				<div id="reportContent"></div>
+				<div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;"><button class="btn btn-primary" id="exportReportBtn"><span id="exportReportText">Export to CSV</span></button><button class="btn btn-outline close-modal"><span id="closeBtnText">Close</span></button></div>
+			</div>
+		</div>
+	<!-- ========== END MODALS ========== -->
+
+    <!-- ========== CHATBOT ========== -->
+    <div class="chatbot-container">
+        <div class="chatbot-box" id="chatbotBox">
+            <div class="chatbot-header"><h4><i class="fas fa-robot"></i> <span id="assistantText">RetailX Assistant</span></h4><button id="closeChatbot" style="background:none;border:none;color:white;font-size:20px;cursor:pointer;">&times;</button></div>
+            <div class="chatbot-messages" id="chatbotMessages"><div class="chat-message bot-message" id="greetingMsg">Hello! I'm your RetailX assistant. How can I help you today?</div></div>
+            <div class="chatbot-input"><input type="text" id="chatbotInput" placeholder="Type your message..."><button id="sendChatbotMessage"><i class="fas fa-paper-plane"></i></button></div>
+        </div>
+        <button class="chatbot-toggle" id="chatbotToggle"><i class="fas fa-comment-dots"></i></button>
+    </div>
+
+    <!-- ========== START FOOTER ========== -->
+    <footer>
+        <div class="container">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 40px; text-align: left; padding: 20px 0;">
+                <div><h3 style="color: var(--primary-light); margin-bottom: 15px;">RetailX</h3><p id="footerDesc">RetailX is a comprehensive inventory management system designed for small and medium retail businesses.</p></div>
+                <div><h3 style="color: var(--primary-light); margin-bottom: 15px;" id="contactTitle">Contact Us</h3><p><i class="fas fa-map-marker-alt"></i> <span id="footerAddress">Alexandria, Egypt</span></p><p><i class="fas fa-envelope"></i> <span id="footerEmail">info@retailx.com</span></p><p><i class="fas fa-clock"></i> <span id="footerHours">Mon-Fri: 9:00 AM - 6:00 PM</span></p></div>
+                <div><h3 style="color: var(--primary-light); margin-bottom: 15px;" id="followTitle">Follow Us</h3><div style="display: flex; gap: 15px;"><a href="https://www.instagram.com/retailx80?igsh=aWx5bjNuNWxqdW05&utm_source=qr" target="_blank" class="social-icon" style="font-size: 24px;"><i class="fab fa-instagram"></i></a><a href="https://www.facebook.com/profile.php?id=61563701893340&mibextid=wwXIfr&mibextid=wwXIfr" target="_blank" class="social-icon" style="font-size: 24px;"><i class="fab fa-facebook"></i></a><a href="https://x.com/retailx70?s=21" target="_blank" class="social-icon" style="font-size: 24px;"><i class="fab fa-twitter"></i></a></div></div>
+            </div>
+            <div style="border-top: 1px solid var(--dark-border); padding-top: 20px; margin-top: 20px;"><p id="copyrightText">&copy; 2026 RetailX - Retail Inventory Manager. All rights reserved.</p></div>
+        </div>
+    </footer>
+	<!-- ========== END FOOTER ========== -->
+	
+	<!-- START Global Loader -->
+	<div id="globalLoader" class="global-loader" style="display: none;">
+		<div class="loader-spinner"></div>
+		<p>Loading...</p>
+	</div>
+	<!-- END Global Loader -->
+	
+    <!-- ========== SCRIPTS ========== -->
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+	<script src="js/dataStore.js"></script>
+	<script src="js/config.js"></script>
+	<script src="js/translations.js"></script>
+	<script src="js/api.js"></script>
+	<script src="js/inventory.js"></script>
+	<script src="js/sales.js"></script>
+	<script src="js/suppliers.js"></script>
+	<script src="js/auth.js"></script>
+	<script src="js/reports.js"></script>
+	<script src="js/dashboard.js"></script>
+	<script src="js/settings.js"></script>
+	<script src="js/chatbot.js"></script>
+	<script src="js/app.js"></script>
+	<script src="js/responsive.js"></script>
+	<script src="js/users.js"></script>
+	<script src="js/cashiers.js"></script>
+	<script src="js/pos.js"></script>
+	<script src="js/pagination.js"></script>
+	<datalist id="docTypesList">
+		<option value="Commercial Register">
+		<option value="Tax Card">
+		<option value="VAT Certificate">
+		<option value="Contract">
+		<option value="Insurance">
+		<option value="Other">
+	</datalist>
+</body>
+</html>
