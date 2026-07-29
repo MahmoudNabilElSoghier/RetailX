@@ -111,8 +111,21 @@ document.addEventListener('DOMContentLoaded', async () => {
         quickSettingsBtn: () => { if (hasPermission('settings')) navigateToPage('settingsPage'); },
         quickSuppliersBtn: () => { if (hasPermission('suppliers')) navigateToPage('suppliersPage'); },
         quickReportsBtn: () => { if (hasPermission('reports')) navigateToPage('reportsPage'); },
-        quickLowStockBtn: () => { /*... نفس الكود ...*/ },
-        quickProfileBtn: () => { /*... نفس الكود ...*/ }
+        quickLowStockBtn: () => {
+			if (!appState.isAuthenticated) { navigateToPage('authPage'); return; }
+			const low = DataStore.getProducts().filter(p => p.quantity > 0 && p.quantity <= p.reorderLevel);
+			const out = DataStore.getProducts().filter(p => p.quantity === 0);
+			let message = `Low Stock (${low.length}):\n${low.map(p => `${p.name}: ${p.quantity}`).join('\n')}`;
+			if (out.length > 0) {
+				message += `\n\nOut of Stock (${out.length}):\n${out.map(p => p.name).join('\n')}`;
+			}
+			showToast(message, 'info');
+		},
+        quickProfileBtn: () => {
+			if (appState.currentUser) {
+				showToast(`Name: ${appState.currentUser.name}\nEmail: ${appState.currentUser.email}\nRole: ${appState.currentUser.role}`, 'info');
+			}
+		},
     };
     for (const id in quickMap) safeBind(id, (e) => { e.preventDefault(); quickMap[id](); });
 
@@ -163,7 +176,11 @@ document.addEventListener('DOMContentLoaded', async () => {
             localStorage.setItem('retailx_theme', document.body.classList.contains('light-theme') ? 'light' : 'dark');
         };
     }
-
+	document.addEventListener('userLoggedIn', () => {
+		if (typeof loadNotifications === 'function') {
+			loadNotifications();
+		}
+	});
     console.log('RetailX frontend initialized');
 });
 
@@ -212,6 +229,13 @@ function navigateToPage(pageId) {
         if (typeof loadCashiersPage === 'function') loadCashiersPage();
         if (typeof loadLiveCashiers === 'function') loadLiveCashiers();
     }
+	if (pageId === 'employeesPage' && typeof loadEmployees === 'function') loadEmployees();
+	if (pageId === 'attendancePage' && typeof loadAttendance === 'function') loadAttendance();
+	if (pageId === 'payrollPage' && typeof loadPayroll === 'function') loadPayroll();
+	if (pageId === 'devicesPage' && typeof loadDevicesTable === 'function') loadDevicesTable();
+	if (pageId === 'alertsPage' && typeof loadAlerts === 'function') loadAlerts();
+	if (pageId === 'myRequestsPage' && typeof loadMyRequests === 'function') loadMyRequests();
+	if (pageId === 'approvalsPage' && typeof loadPendingApprovals === 'function') loadPendingApprovals();
     window.scrollTo(0, 0);
 }
 
@@ -224,6 +248,12 @@ function applyRoleBasedAccess() {
         if (page === 'users') item.style.display = (role === 'administrator' && permissions.administrator.manageUsers) ? 'flex' : 'none';
         else if (page === 'cashiers') item.style.display = userPermissions.cashiers ? 'flex' : 'none';
         else if (page === 'pos') item.style.display = userPermissions.sales ? 'flex' : 'none';
+		else if (page === 'employees') item.style.display = userPermissions.hr ? 'flex' : 'none';
+		else if (page === 'attendance') item.style.display = userPermissions.attendance ? 'flex' : 'none';
+		else if (page === 'payroll') item.style.display = userPermissions.payroll ? 'flex' : 'none';
+		else if (page === 'devices') item.style.display = userPermissions.devices ? 'flex' : 'none';
+		else if (page === 'myRequests') item.style.display = (role === 'administrator' || userPermissions.hr) ? 'flex' : 'none';
+		else if (page === 'approvals') item.style.display = (role === 'administrator' || userPermissions.hr) ? 'flex' : 'none';
         else item.style.display = userPermissions[page] ? 'flex' : 'none';
     });
 }
@@ -242,11 +272,14 @@ window.updateShiftStatus = function(shift) {
 async function fetchAndDisplayShiftStatus() {
     if (!appState.isAuthenticated || !hasPermission('sales')) return;
     try {
-        const res = await fetch(`${API_BASE}/shifts/my-shift`, {
+        /*
+		const res = await fetch(`${API_BASE}/shifts/my-shift`, {
             headers: { 'Authorization': `Bearer ${appState.token}` }
         });
         if (!res.ok) return;
         const shift = await res.json();
+		*/
+		const shift = await apiGetMyShift();
         window.updateShiftStatus(shift || null);
     } catch (e) {}
 }

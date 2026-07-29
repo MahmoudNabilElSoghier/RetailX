@@ -57,7 +57,9 @@ document.addEventListener('DOMContentLoaded', () => {
             renderRecentActivity();
             showToast(`Welcome ${appState.currentUser.name}!`, 'success');
             saveAuthState();
-            updateAuthUI();
+			updateAuthUI();
+			
+			document.dispatchEvent(new CustomEvent('userLoggedIn')); // ✅ ثم إطلاق الحدث
         } catch (err) {
             showToast(err.message || 'Invalid credentials', 'error');
         }finally {

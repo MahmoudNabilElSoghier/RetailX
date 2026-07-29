@@ -18,6 +18,27 @@
 				<a href="#" class="logo" id="homeLink"><div class="logo-icon"><i class="fas fa-boxes"></i></div><span>RetailX</span></a>
 			</div>
 			<div style="display: flex; align-items: center; justify-content: space-between; gap: 15px; padding-right: 10px;">
+				<div class="global-search-container">
+					<input type="text" id="globalSearchInput" class="form-control global-search-input" placeholder="Search...">
+					<div class="global-search-dropdown" id="globalSearchDropdown">
+						<div class="global-search-results" id="globalSearchResults"></div>
+					</div>
+				</div>
+				<div class="notification-center" id="notificationCenter">
+					<button class="notification-bell" id="notificationBell">
+						<i class="fas fa-bell"></i>
+						<span class="notification-count" id="notificationCount" style="display:none;">0</span>
+					</button>
+					<div class="notification-dropdown" id="notificationDropdown">
+						<div class="notification-header">
+							<h4>Notifications</h4>
+							<button id="markAllNotifications">Mark all read</button>
+						</div>
+						<div class="notification-list" id="notificationList">
+							<p style="text-align:center; padding:20px;">No new notifications</p>
+						</div>
+					</div>
+				</div>
 				<span id="shiftStatusText" style="color: #94a3b8; font-size: 13px;">⚫ No shift</span>
 				<button class="language-toggle" id="languageToggle"><i class="fas fa-globe"></i> <span id="langText">العربية</span></button>
 				<button class="theme-toggle" id="themeToggle"><i class="fas fa-moon"></i></button>
@@ -62,6 +83,30 @@
 			</a>
 			<a href="#" class="sidebar-item" data-page="usersPage">
 				<i class="fas fa-users"></i> <span id="navUsersText">Users</span>
+			</a>
+			<a href="#" class="sidebar-item" data-page="employeesPage">
+				<i class="fas fa-users"></i> <span id="navEmployeesText">Employees</span>
+			</a>
+			<a href="#" class="sidebar-item" data-page="attendancePage">
+				<i class="fas fa-clock"></i> <span id="navAttendanceText">Attendance</span>
+			</a>
+			<a href="#" class="sidebar-item" data-page="payrollPage">
+				<i class="fas fa-money-bill"></i> <span id="navPayrollText">Payroll</span>
+			</a>
+			<a href="#" class="sidebar-item" data-page="devicesPage">
+				<i class="fas fa-fingerprint"></i> <span id="navDevicesText">Devices</span>
+			</a>
+			<a href="#" class="sidebar-item" data-page="alertsPage">
+				<i class="fas fa-bell"></i> <span id="navAlertsText">Alerts</span> <span class="notification-badge" id="alertBadge">0</span>
+			</a>
+			<a href="#" class="sidebar-item" data-page="customersPage">
+				<i class="fas fa-address-book"></i> <span id="navCustomersText">Customers</span>
+			</a>
+			<a href="#" class="sidebar-item" data-page="myRequestsPage">
+				<i class="fas fa-paper-plane"></i> <span>My Requests</span>
+			</a>
+			<a href="#" class="sidebar-item" data-page="approvalsPage">
+				<i class="fas fa-check-circle"></i> <span>Approvals</span>
 			</a>
 		</nav>
 		<!-- ========== END SIDEBAR NAVIGATION ========== -->
@@ -144,6 +189,15 @@
 						<div class="stat-card warning"><h4 id="lowStockLabel">Low Stock Alerts</h4><div class="value" id="lowStock">0</div></div>
 						<div class="stat-card success"><h4 id="todaySalesLabel">Today's Sales</h4><div class="value" id="todaySales">$0</div></div>
 						<div class="stat-card danger"><h4 id="outOfStockLabel">Out of Stock</h4><div class="value" id="outOfStock">0</div></div>
+						<div class="stat-card" id="alertCard"><h4 id="alertLabel">Alerts</h4><div class="value" id="alertCount">0</div></div>
+					</div>
+					<div id="hrStatsRow" style="display:none;">
+						<div class="stats-grid">
+							<div class="stat-card"><h4>Active Employees</h4><div class="value" id="hrActiveEmps">0</div></div>
+							<div class="stat-card"><h4>Pending Requests</h4><div class="value" id="hrPendingReqs">0</div></div>
+							<div class="stat-card"><h4>Today's Attendance</h4><div class="value" id="hrTodayAtt">0</div></div>
+							<div class="stat-card danger"><h4>Expiring Contracts</h4><div class="value" id="hrExpContracts">0</div></div>
+						</div>
 					</div>
 					<div class="dashboard-content" style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px;">
 						<div class="card">
@@ -245,6 +299,8 @@
 										<th><span data-translate="avgCostCol">Avg Cost</span></th>
 										<th><span data-translate="totalValueCol">Total Value</span></th>
 										<th><span data-translate="locationCol">Location</span></th>
+										<th data-sort="size_name"><span data-translate="sizeCol">Size</span> <span class="sort-arrow"></span></th>
+										<th data-sort="color_name"><span data-translate="colorCol">Color</span> <span class="sort-arrow"></span></th>
 										<th><span data-translate="receivedCol">Received</span></th>
 										<th><span data-translate="expiryCol">Expiry</span></th>
 										<th><span data-translate="stockStatusCol">Stock Status</span></th>
@@ -261,6 +317,8 @@
 										<th><input type="number" id="filterQuantity" placeholder="Qty"></th>
 										<th><input type="number" id="filterReorder" placeholder="Min"></th>
 										<th><input type="number" id="filterPrice" placeholder="Price" step="0.01"></th>
+										<th></th>
+										<th></th>
 										<th></th>
 										<th></th>
 										<th></th>
@@ -327,6 +385,11 @@
 												</select>
 											</th>
 											<th></th>
+											<th>
+												<select id="filterCustomerSelect" class="form-control" style="width:150px;">
+													<option value="">All Customers</option>
+												</select>
+											</th>
 										</tr>
 									</thead>
 									<tbody id="salesTable"></tbody>
@@ -580,6 +643,170 @@
 					</div>
 				</div>
 			</section>
+			<!-- ========== EMPLOYEES PAGE ========== -->
+			<section id="employeesPage" class="page">
+				<div class="container">
+					<div class="dashboard-header">
+						<h2 id="employeesTitle">Employee Management</h2>
+						<button class="btn btn-primary" id="addNewEmployee"><i class="fas fa-plus"></i> <span id="addEmployeeText">Add Employee</span></button>
+					</div>
+					<div class="card">
+						<div>
+							<table class="inventory-table sticky-header" id="employeesTableMain">
+								<thead>
+									<tr>
+										<th>#</th>
+										<th>Code</th>
+										<th>Name</th>
+										<th>Email</th>
+										<th>Phone</th>
+										<th>Department</th>
+										<th>Position</th>
+										<th>Salary</th>
+										<th>Type</th>
+										<th>Finger ID</th>
+										<th>Actions</th>
+									</tr>
+								</thead>
+								<br><br>
+								<tbody id="employeesTable"></tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+			</section>
+			<!-- ========== ATTENDANCE PAGE ========== -->
+			<section id="attendancePage" class="page">
+				<div class="container">
+					<div class="dashboard-header">
+						<h2 id="attendanceTitle">Attendance & Time Tracking</h2>
+						<button class="btn btn-primary" id="syncAttendance"><i class="fas fa-sync-alt"></i> <span id="syncText">Sync Now</span></button>
+						<button class="btn btn-outline" id="downloadAttendanceReport"><i class="fas fa-file-export"></i> Download Report</button>
+					</div>
+					<div style="display:flex;gap:15px;margin-bottom:20px;">
+						<input type="date" id="attendanceFrom" class="form-control" style="width:200px;">
+						<input type="date" id="attendanceTo" class="form-control" style="width:200px;">
+						<select id="attendanceEmployeeFilter" class="form-control" style="width:250px;">
+							<option value="">All Employees</option>
+						</select>
+						<button class="btn btn-outline" id="filterAttendance">Filter</button>
+					</div>
+					<div class="card">
+						<div>
+							<table class="inventory-table sticky-header" id="attendanceTableMain">
+								<thead>
+									<tr>
+										<th>#</th>
+										<th>Employee</th>
+										<th>Date/Time</th>
+										<th>Type</th>
+										<th>Device</th>
+									</tr>
+								</thead>
+								<br><br>
+								<tbody id="attendanceTable"></tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+			</section>
+			<!-- ========== PAYROLL PAGE ========== -->
+			<section id="payrollPage" class="page">
+				<div class="container">
+					<div class="dashboard-header">
+						<h2 id="payrollTitle">Payroll Management</h2>
+						<div style="display:flex; gap:10px;">
+							<input type="month" id="payrollMonth" class="form-control" style="width:200px;">
+							<button class="btn btn-primary" id="calculatePayroll"><i class="fas fa-calculator"></i> <span id="calculateText">Calculate</span></button>
+							<button class="btn btn-outline" id="exportPayroll"><i class="fas fa-file-export"></i> <span id="exportText">Export CSV</span></button>
+							<button class="btn btn-outline" id="downloadPayrollReport"><i class="fas fa-file-export"></i> Download Report</button>
+						</div>
+					</div>
+					<!-- Quick Stats Row -->
+					<div class="stats-grid" style="margin-bottom: 20px;">
+						<div class="stat-card"><h4>Total Employees</h4><div class="value" id="payrollEmpCount">0</div></div>
+						<div class="stat-card"><h4>Total Net Salary</h4><div class="value" id="payrollTotalNet">$0.00</div></div>
+						<div class="stat-card"><h4>Pending</h4><div class="value" id="payrollPendingCount">0</div></div>
+						<div class="stat-card"><h4>Approved</h4><div class="value" id="payrollApprovedCount">0</div></div>
+					</div>
+					<div class="card">
+						<div>
+							<table class="inventory-table sticky-header" id="payrollTableMain">
+								<thead>
+									<tr>
+										<th>#</th>
+										<th>Employee</th>
+										<th>Month</th>
+										<th>Basic Salary</th>
+										<th>Deductions</th>
+										<th>Bonuses</th>
+										<th>Overtime</th>
+										<th>Net Salary</th>
+										<th>Status</th>
+										<th>Actions</th>
+									</tr>
+								</thead>
+								<br><br>
+								<tbody id="payrollTable"></tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+			</section>
+			<!-- ========== DEVICES PAGE ========== -->
+			<section id="devicesPage" class="page">
+				<div class="container">
+					<div class="dashboard-header">
+						<h2 id="devicesTitle">Biometric Devices</h2>
+						<button class="btn btn-primary" id="addNewDeviceBtn"><i class="fas fa-plus"></i> <span id="addDeviceText">Add Device</span></button>
+					</div>
+					<div class="card">
+						<div>
+							<table class="inventory-table sticky-header" id="devicesTableMain">
+								<thead>
+									<tr>
+										<th>#</th>
+										<th>Name</th>
+										<th>IP Address</th>
+										<th>Port</th>
+										<th>Location</th>
+										<th>Status</th>
+										<th>Actions</th>
+									</tr>
+								</thead>
+								<tbody id="devicesTable"></tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+			</section>
+			<!-- ========== CUSTOMERS PAGE ========== -->
+			<section id="customersPage" class="page">
+				<div class="container">
+					<div class="dashboard-header">
+						<h2 id="customersTitle">Customer Management</h2>
+						<button class="btn btn-primary" id="addNewCustomer"><i class="fas fa-plus"></i> <span id="addCustomerText">Add Customer</span></button>
+					</div>
+					<div class="card">
+						<div>
+							<table class="inventory-table sticky-header" id="customersTableMain">
+								<thead>
+									<tr>
+										<th>#</th>
+										<th>Name</th>
+										<th>Email</th>
+										<th>Phone</th>
+										<th>Total Purchases</th>
+										<th>Actions</th>
+									</tr>
+								</thead>
+								<br><br>
+								<tbody id="customersTable"></tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+			</section>
 			<!-- ========== SETTINGS PAGE ========== -->
 			<section id="settingsPage" class="page">
 				<div class="container">
@@ -599,6 +826,51 @@
 							<div class="settings-section" id="securitySettings"><h3 id="securitySettingsTitle">Security Settings</h3><div class="form-group"><label id="sessionTimeoutLabel">Session Timeout (minutes)</label><input type="number" id="sessionTimeout" class="form-control" value="30" min="5" max="240"></div><div class="form-group"><label><input type="checkbox" id="twoFactorAuth"> <span id="twoFactorText">Enable Two-Factor Authentication</span></label></div><div class="form-group"><label><input type="checkbox" id="loginAlerts" checked> <span id="loginAlertText">Login Attempt Alerts</span></label></div><div class="form-group"><label id="passwordExpiryLabel">Password Expiry (days)</label><input type="number" id="passwordExpiry" class="form-control" value="90" min="7" max="365"></div><div class="form-group"><label id="minPasswordLabel">Minimum Password Length</label><input type="number" id="minPasswordLength" class="form-control" value="8" min="6" max="20"></div></div>
 							<div class="settings-section" id="backupSettings"><h3 id="backupSettingsTitle">Backup & Restore</h3><div class="form-group"><label id="lastBackupLabel">Last Backup</label><div id="lastBackupDate">Not yet backed up</div></div><div class="form-group"><button class="btn btn-primary" id="createBackup"><i class="fas fa-download"></i> <span id="createBackupText">Create Backup Now</span></button> <button class="btn btn-outline" id="restoreBackup"><i class="fas fa-upload"></i> <span id="restoreBackupText">Restore from Backup</span></button></div><div class="form-group"><label><input type="checkbox" id="autoBackup" checked> <span id="autoBackupText">Automatic Daily Backup</span></label></div><div class="form-group"><label id="backupTimeLabel">Backup Time</label><input type="time" id="backupTime" class="form-control" value="02:00"></div></div>
 						</div>
+					</div>
+				</div>
+			</section>
+			<!-- ========== Alerts PAGE ========== -->
+			<section id="alertsPage" class="page">
+				<div class="container">
+					<div class="dashboard-header">
+						<h2 id="alertsTitle">Alerts & Notifications</h2>
+						<button class="btn btn-outline" id="markAllRead">Mark All Read</button>
+					</div>
+					<div class="card">
+						<table class="inventory-table" id="alertsTableMain">
+							<thead><tr><th>#</th><th>Type</th><th>Title</th><th>Message</th><th>Date</th><th>Status</th><th></th></tr></thead>
+							<tbody id="alertsTable"></tbody>
+						</table>
+					</div>
+				</div>
+			</section>
+			<!-- ========== MY REQUESTS PAGE ========== -->
+			<section id="myRequestsPage" class="page">
+				<div class="container">
+					<div class="dashboard-header">
+						<h2 id="myRequestsTitle">My Requests</h2>
+						<button class="btn btn-primary" id="newRequestBtn"><i class="fas fa-plus"></i> New Request</button>
+					</div>
+					<div class="card">
+						<table class="inventory-table" id="myRequestsTableMain">
+							<thead><tr><th>#</th><th>Type</th><th>Dates</th><th>Duration</th><th>Status</th><th>Attachment</th></tr></thead>
+							<tbody id="myRequestsTable"></tbody>
+						</table>
+					</div>
+				</div>
+			</section>
+
+			<!-- ========== APPROVALS PAGE ========== -->
+			<section id="approvalsPage" class="page">
+				<div class="container">
+					<div class="dashboard-header">
+						<h2 id="approvalsTitle">Pending Approvals</h2>
+					</div>
+					<div class="card">
+						<table class="inventory-table" id="approvalsTableMain">
+							<thead><tr><th>#</th><th>Employee</th><th>Type</th><th>Dates</th><th>Duration</th><th>Status</th><th>Actions</th></tr></thead>
+							<tbody id="approvalsTable"></tbody>
+						</table>
 					</div>
 				</div>
 			</section>
@@ -672,19 +944,130 @@
 					<h3 id="addProductModalTitle">Add New Product</h3>
 					<button class="close-modal" style="background:none;border:none;font-size:24px;cursor:pointer;">&times;</button>
 				</div>
-				<div class="form-group"><label id="productNameLabel">Product Name *</label><input type="text" id="productName" class="form-control"></div>
-				<div class="form-group"><label id="productSkuLabel">SKU *</label><input type="text" id="productSKU" class="form-control"></div>
-				<div class="form-group"><label id="productCategoryLabel">Category</label><select id="productCategory" class="form-control"></select></div>
-				<div class="form-group"><label id="productSupplierLabel">Supplier</label><select id="productSupplier" class="form-control"></select></div>
-				<div class="form-group"><label id="productQuantityLabel">Initial Quantity *</label><input type="number" id="productQuantity" class="form-control" value="10" min="0"></div>
-				<div class="form-group"><label id="productReorderLabel">Reorder Level *</label><input type="number" id="reorderLevel" class="form-control" value="5" min="1"></div>
-				<div class="form-group"><label id="productPriceLabel">Price *</label><input type="number" id="productPrice" class="form-control" step="0.01" value="15.00" min="0"></div>
-				<div class="form-group"><label id="descriptionLabel">Description</label><textarea id="productDescription" class="form-control" rows="2"></textarea></div>
-				<div class="form-group"><label id="imageLabel">Image</label><input type="file" id="productImage" class="form-control" accept="image/*"></div>
-				<div class="form-group"><label id="locationLabel">Location</label><input type="text" id="productLocation" class="form-control"></div>
-				<div class="form-group"><label id="receivedDateLabel">Received Date</label><input type="date" id="productReceivedDate" class="form-control"></div>
-				<div class="form-group"><label id="expiryDateLabel">Expiry Date</label><input type="date" id="productExpiryDate" class="form-control"></div>
-				<div class="form-group"><label><input type="checkbox" id="productActive" checked> <span id="activeLabel">Active</span></label></div>
+
+				<!-- Product Template (بدلاً من Product Name) -->
+				<div class="form-group">
+					<label id="templateLabel">Product Template *</label>
+					<div style="display:flex; gap:8px;">
+						<select id="productTemplate" class="form-control" style="flex:1;">
+							<option value="">Select template</option>
+						</select>
+						<button type="button" class="btn btn-sm btn-outline" id="addTemplateBtn"><i class="fas fa-plus"></i> New</button>
+						<button type="button" class="btn btn-sm btn-danger" id="deleteTemplateBtn"><i class="fas fa-trash"></i></button>
+					</div>
+				</div>
+
+				<!-- SKU -->
+				<div class="form-group">
+					<label id="productSkuLabel">SKU *</label>
+					<input type="text" id="productSKU" class="form-control">
+				</div>
+
+				<!-- Category -->
+				<div class="form-group">
+					<label id="productCategoryLabel">Category</label>
+					<select id="productCategory" class="form-control"></select>
+				</div>
+
+				<!-- Size (Select + New) -->
+				<div class="form-group">
+					<label id="sizeLabel">Size</label>
+					<div style="display:flex; gap:8px;">
+						<select id="productSize" class="form-control" style="flex:1;">
+							<option value="">Select size</option>
+						</select>
+						<button type="button" class="btn btn-sm btn-outline" id="addSizeBtn"><i class="fas fa-plus"></i> New</button>
+						<button type="button" class="btn btn-sm btn-danger" id="deleteSizeBtn"><i class="fas fa-trash"></i></button>
+					</div>
+				</div>
+
+				<!-- Color (Select + New) -->
+				<div class="form-group">
+					<label id="colorLabel">Color</label>
+					<div style="display:flex; gap:8px;">
+						<select id="productColor" class="form-control" style="flex:1;">
+							<option value="">Select color</option>
+						</select>
+						<button type="button" class="btn btn-sm btn-outline" id="addColorBtn"><i class="fas fa-plus"></i> New</button>
+						<button type="button" class="btn btn-sm btn-danger" id="deleteColorBtn"><i class="fas fa-trash"></i></button>
+					</div>
+				</div>
+
+				<!-- Location -->
+				<div class="form-group">
+					<label id="locationLabel">Location</label>
+					<div style="display:flex; gap:8px;">
+						<select id="productLocation" class="form-control" style="flex:1;">
+							<option value="">Select location</option>
+						</select>
+						<button type="button" class="btn btn-sm btn-outline" id="addLocationBtn"><i class="fas fa-plus"></i> New</button>
+						<button type="button" class="btn btn-sm btn-danger" id="deleteLocationBtn"><i class="fas fa-trash"></i></button>
+					</div>
+				</div>
+
+				<!-- Supplier -->
+				<div class="form-group">
+					<label id="productSupplierLabel">Supplier</label>
+					<select id="productSupplier" class="form-control"></select>
+				</div>
+
+				<!-- Initial Quantity -->
+				<div class="form-group">
+					<label id="productQuantityLabel">Initial Quantity *</label>
+					<input type="number" id="productQuantity" class="form-control" value="10" min="0">
+				</div>
+
+				<!-- Reorder Level -->
+				<div class="form-group">
+					<label id="productReorderLabel">Reorder Level *</label>
+					<input type="number" id="reorderLevel" class="form-control" value="5" min="1">
+				</div>
+
+				<!-- Price -->
+				<div class="form-group">
+					<label id="productPriceLabel">Price *</label>
+					<input type="number" id="productPrice" class="form-control" step="0.01" value="15.00" min="0">
+				</div>
+
+				<!-- Purchase Price -->
+				<div class="form-group">
+					<label id="purchasePriceLabel">Purchase Price *</label>
+					<input type="number" id="productPurchasePrice" class="form-control" step="0.01" min="0">
+				</div>
+
+				<!-- Description -->
+				<div class="form-group">
+					<label id="descriptionLabel">Description</label>
+					<textarea id="productDescription" class="form-control" rows="2"></textarea>
+				</div>
+
+				<!-- Image -->
+				<div class="form-group">
+					<label id="imageLabel">Image</label>
+					<input type="file" id="productImage" class="form-control" accept="image/*">
+				</div>
+
+				<!-- Received Date -->
+				<div class="form-group">
+					<label id="receivedDateLabel">Received Date</label>
+					<input type="date" id="productReceivedDate" class="form-control">
+				</div>
+
+				<!-- Has Expiry -->
+				<div class="form-group">
+					<label><input type="checkbox" id="productHasExpiry"> <span id="hasExpiryLabel">Has Expiry Date</span></label>
+				</div>
+				<div class="form-group" id="expiryDateGroup" style="display:none;">
+					<label id="expiryDateLabel">Expiry Date</label>
+					<input type="date" id="productExpiryDate" class="form-control">
+				</div>
+				
+				<!-- Active -->
+				<div class="form-group">
+					<label><input type="checkbox" id="productActive" checked> <span id="activeLabel">Active</span></label>
+				</div>
+
+				<!-- Buttons -->
 				<div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
 					<button class="btn btn-outline close-modal"><span data-translate="cancelBtnText">Cancel</span></button>
 					<button class="btn btn-success" id="submitProduct"><span id="addProductBtnModalText">Add Product</span></button>
@@ -698,29 +1081,143 @@
 					<h3><i class="fas fa-edit"></i> <span id="editProductModalTitle">Edit Product</span></h3>
 					<button class="close-modal" style="background:none;border:none;font-size:24px;cursor:pointer;">&times;</button>
 				</div>
+
 				<input type="hidden" id="editProductId">
+
+				<!-- Product Template (بدلاً من Product Name) -->
+				<div class="form-group">
+					<label id="editTemplateLabel">Product Template *</label>
+					<div style="display:flex; gap:8px;">
+						<select id="editProductTemplate" class="form-control" style="flex:1;">
+							<option value="">Select template</option>
+						</select>
+						<button type="button" class="btn btn-sm btn-outline" id="editAddTemplateBtn"><i class="fas fa-plus"></i> New</button>
+						<button type="button" class="btn btn-sm btn-danger" id="editDeleteTemplateBtn"><i class="fas fa-trash"></i></button>
+					</div>
+				</div>
+
+				<!-- SKU -->
+				<div class="form-group">
+					<label id="productSkuLabel2">SKU *</label>
+					<input type="text" id="editProductSKU" class="form-control">
+				</div>
+
+				<!-- Category -->
+				<div class="form-group">
+					<label id="productCategoryLabel2">Category</label>
+					<select id="editProductCategory" class="form-control"></select>
+				</div>
+
+				<!-- Size -->
+				<div class="form-group">
+					<label id="editSizeLabel">Size</label>
+					<div style="display:flex; gap:8px;">
+						<select id="editProductSize" class="form-control" style="flex:1;">
+							<option value="">Select size</option>
+						</select>
+						<button type="button" class="btn btn-sm btn-outline" id="editAddSizeBtn"><i class="fas fa-plus"></i> New</button>
+						<button type="button" class="btn btn-sm btn-danger" id="editDeleteSizeBtn"><i class="fas fa-trash"></i></button>
+					</div>
+				</div>
+
+				<!-- Color -->
+				<div class="form-group">
+					<label id="editColorLabel">Color</label>
+					<div style="display:flex; gap:8px;">
+						<select id="editProductColor" class="form-control" style="flex:1;">
+							<option value="">Select color</option>
+						</select>
+						<button type="button" class="btn btn-sm btn-outline" id="editAddColorBtn"><i class="fas fa-plus"></i> New</button>
+						<button type="button" class="btn btn-sm btn-danger" id="editDeleteColorBtn"><i class="fas fa-trash"></i></button>
+					</div>
+				</div>
+
+				<!-- Location -->
+				<div class="form-group">
+					<label id="editLocationLabel">Location</label>
+					<div style="display:flex; gap:8px;">
+						<select id="editProductLocation" class="form-control" style="flex:1;">
+							<option value="">Select location</option>
+						</select>
+						<button type="button" class="btn btn-sm btn-outline" id="editAddLocationBtn"><i class="fas fa-plus"></i> New</button>
+						<button type="button" class="btn btn-sm btn-danger" id="editDeleteLocationBtn"><i class="fas fa-trash"></i></button>
+					</div>
+				</div>
+
+				<!-- Supplier -->
+				<div class="form-group">
+					<label id="productSupplierLabel2">Supplier</label>
+					<select id="editProductSupplier" class="form-control"></select>
+				</div>
+
+				<!-- Price -->
+				<div class="form-group">
+					<label id="productPriceLabel2">Price *</label>
+					<input type="number" id="editProductPrice" class="form-control" step="0.01" min="0">
+				</div>
+
+				<!-- Purchase Price -->
+				<div class="form-group">
+					<label id="editPurchasePriceLabel">Purchase Price *</label>
+					<input type="number" id="editPurchasePrice" class="form-control" step="0.01" min="0">
+				</div>
+
+				<!-- Reorder Level -->
+				<div class="form-group">
+					<label id="productReorderLabel2">Reorder Level *</label>
+					<input type="number" id="editReorderLevel" class="form-control" min="1">
+				</div>
+
+				<!-- Current Stock -->
+				<div class="form-group">
+					<label id="currentStockLabel">Current Stock</label>
+					<input type="number" id="editCurrentStock" class="form-control" readonly>
+				</div>
+
+				<!-- New Stock -->
+				<div class="form-group">
+					<label id="newStockLabel">New Stock Quantity</label>
+					<input type="number" id="editNewStock" class="form-control" value="0" min="0">
+				</div>
+
+				<!-- Description -->
+				<div class="form-group">
+					<label id="descriptionLabel2">Description</label>
+					<textarea id="editProductDescription" class="form-control" rows="2"></textarea>
+				</div>
+
+				<!-- Received Date -->
+				<div class="form-group">
+					<label id="receivedDateLabel2">Received Date</label>
+					<input type="date" id="editProductReceivedDate" class="form-control">
+				</div>
 				
-				<div class="form-group"><label id="productNameLabel2">Product Name *</label><input type="text" id="editProductName" class="form-control"></div>
-				<div class="form-group"><label id="productSkuLabel2">SKU *</label><input type="text" id="editProductSKU" class="form-control"></div>
-				<div class="form-group"><label id="productCategoryLabel2">Category</label><select id="editProductCategory" class="form-control"></select></div>
-				<div class="form-group"><label id="productSupplierLabel2">Supplier</label><select id="editProductSupplier" class="form-control"></select></div>
-				<div class="form-group"><label id="productPriceLabel2">Price *</label><input type="number" id="editProductPrice" class="form-control" step="0.01" min="0"></div>
-				<div class="form-group"><label id="unitCostLabel">Unit Cost</label><input type="number" id="editUnitCost" class="form-control" step="0.01" min="0"></div>
-				<div class="form-group"><label id="productReorderLabel2">Reorder Level *</label><input type="number" id="editReorderLevel" class="form-control" min="1"></div>
-				<div class="form-group"><label id="currentStockLabel">Current Stock</label><input type="number" id="editCurrentStock" class="form-control" readonly></div>
-				<div class="form-group"><label id="newStockLabel">New Stock Quantity</label><input type="number" id="editNewStock" class="form-control" value="0" min="0"></div>
-				<div class="form-group"><label id="descriptionLabel2">Description</label><textarea id="editProductDescription" class="form-control" rows="2"></textarea></div>
-				<div class="form-group"><label id="locationLabel2">Location</label><input type="text" id="editProductLocation" class="form-control"></div>
-				<div class="form-group"><label id="receivedDateLabel2">Received Date</label><input type="date" id="editProductReceivedDate" class="form-control"></div>
-				<div class="form-group"><label id="expiryDateLabel2">Expiry Date</label><input type="date" id="editProductExpiryDate" class="form-control"></div>
-				<div class="form-group"><label><input type="checkbox" id="editProductActive"> <span id="activeLabel2">Active</span></label></div>
-				<div class="form-group"><label id="imageLabel2">Image</label><input type="file" id="editProductImage" class="form-control" accept="image/*"></div>
-				
+				<!-- Has Expiry -->
+				<div class="form-group">
+					<label><input type="checkbox" id="editProductHasExpiry"> <span id="editHasExpiryLabel">Has Expiry Date</span></label>
+				</div>
+				<div class="form-group" id="editExpiryDateGroup" style="display:none;">
+					<label id="editExpiryDateLabel">Expiry Date</label>
+					<input type="date" id="editProductExpiryDate" class="form-control">
+				</div>
+
+				<!-- Active -->
+				<div class="form-group">
+					<label><input type="checkbox" id="editProductActive"> <span id="activeLabel2">Active</span></label>
+				</div>
+
+				<!-- Image -->
+				<div class="form-group">
+					<label id="imageLabel2">Image</label>
+					<input type="file" id="editProductImage" class="form-control" accept="image/*">
+				</div>
+
 				<!-- Stock Status -->
 				<div class="form-group" style="text-align: center; margin-top: 15px;">
 					<div id="editStockStatus" style="font-size: 1.2rem; padding: 8px; border-radius: 6px; background: var(--dark-bg); color: var(--primary);">—</div>
 				</div>
 
+				<!-- Buttons -->
 				<div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
 					<button class="btn btn-outline close-modal"><span id="cancelBtnText2">Cancel</span></button>
 					<button class="btn btn-success" id="saveProductChanges"><span id="saveChangesBtnText">Save Changes</span></button>
@@ -762,7 +1259,11 @@
 					<h3 id="newSaleModalTitle">Create New Sale</h3>
 					<button class="close-modal" style="background:none;border:none;font-size:24px;cursor:pointer;">&times;</button>
 				</div>
-				<div class="form-group"><label id="customerNameLabel">Customer Name</label><input type="text" id="saleCustomer" class="form-control" value="Walk-in Customer"></div>
+				<div class="form-group"><label id="customerNameLabel">Customer</label>
+					<select id="saleCustomerSelect" class="form-control">
+						<option value="">Walk-in Customer</option>
+					</select>
+				</div>
 				<div class="form-group" style="display:flex; align-items:center; gap:10px;">
 					<label style="margin:0; white-space:nowrap;" id="dateLabel">Date</label>
 					<input type="datetime-local" id="saleDate" class="form-control" style="flex:1;">
@@ -804,6 +1305,173 @@
 				<div style="display: flex; justify-content: space-between; margin-bottom: 20px;"><h3 id="reportTitle">Report</h3><button class="close-modal" style="background:none;border:none;font-size:24px;cursor:pointer;">&times;</button></div>
 				<div id="reportContent"></div>
 				<div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;"><button class="btn btn-primary" id="exportReportBtn"><span id="exportReportText">Export to CSV</span></button><button class="btn btn-outline close-modal"><span id="closeBtnText">Close</span></button></div>
+			</div>
+		</div>
+		<!-- Add/Edit Employee Modal -->
+		<div class="modal" id="employeeModal">
+			<div class="modal-content" style="max-width: 1000px; max-height: 85vh; overflow-y: auto;">
+				<h3 id="employeeModalTitle">Add Employee</h3>
+				<input type="hidden" id="editEmployeeId">
+				<div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+					<div class="form-group">
+						<label>Employee Code *</label>
+						<input type="text" id="empCode" class="form-control" required>
+					</div>
+					<div class="form-group">
+						<label>Fingerprint ID (UID)</label>
+						<input type="number" id="empFingerId" class="form-control">
+					</div>
+					<div class="form-group">
+						<label>First Name *</label>
+						<input type="text" id="empFirstName" class="form-control" required>
+					</div>
+					<div class="form-group">
+						<label>Last Name *</label>
+						<input type="text" id="empLastName" class="form-control" required>
+					</div>
+					<div class="form-group">
+						<label>Email</label>
+						<input type="email" id="empEmail" class="form-control">
+					</div>
+					<div class="form-group">
+						<label>Phone</label>
+						<input type="tel" id="empPhone" class="form-control">
+					</div>
+					<div class="form-group">
+						<label>Address</label>
+						<input type="text" id="empAddress" class="form-control">
+					</div>
+					<div class="form-group">
+						<label>Department</label>
+						<input type="text" id="empDept" class="form-control">
+					</div>
+					<div class="form-group">
+						<label>User Account</label>
+						<select id="empUserId" class="form-control">
+							<option value="">None</option>
+						</select>
+					</div>
+					<div class="form-group">
+						<label>Position</label>
+						<input type="text" id="empPosition" class="form-control">
+					</div>
+					<div class="form-group">
+						<label>Hire Date</label>
+						<input type="date" id="empHireDate" class="form-control">
+					</div>
+					<div class="form-group">
+						<label>Contract Type</label>
+						<select id="empContractType" class="form-control" onchange="toggleContractEndDate()">
+							<option value="permanent">Permanent</option>
+							<option value="temporary">Temporary</option>
+							<option value="project">Project</option>
+							<option value="internship">Internship</option>
+						</select>
+					</div>
+					<div class="form-group" id="contractEndDateGroup" style="display:none;">
+						<label>Contract End Date</label>
+						<input type="date" id="empContractEndDate" class="form-control">
+					</div>
+					<div class="form-group">
+						<label>Manager</label>
+						<select id="empManager" class="form-control">
+							<option value="">None</option>
+						</select>
+					</div>
+					<div class="form-group">
+						<label>Basic Salary</label>
+						<input type="number" id="empSalary" class="form-control" step="0.01">
+					</div>
+					<div class="form-group">
+						<label>Salary Type</label>
+						<select id="empSalaryType" class="form-control">
+							<option value="monthly">Monthly</option>
+							<option value="weekly">Weekly</option>
+							<option value="daily">Daily</option>
+							<option value="hourly">Hourly</option>
+						</select>
+					</div>
+				</div>
+				<div class="form-group">
+					<label>Employee Documents</label>
+					<table class="sale-items-table" id="empDocsTable">
+						<thead>
+							<tr>
+								<th>Document Type</th>
+								<th>Document Number</th>
+								<th>Issue Date</th>
+								<th>Expiry Date</th>
+								<th>File</th>
+								<th></th>
+							</tr>
+						</thead>
+						<tbody id="empDocsBody"></tbody>
+					</table>
+					<button class="btn btn-sm btn-outline" id="addEmpDocBtn" style="margin-top:6px;"><i class="fas fa-plus"></i> Add Document</button>
+					<small style="color:#94a3b8;">Accepted: images, PDF. Max 5MB.</small>
+				</div>
+				<div class="form-group">
+					<label>Employee Balances</label>
+					<button class="btn btn-sm btn-outline" id="addBalanceBtn" style="margin-top:6px;"><i class="fas fa-plus"></i> Add Balance</button>
+					<table class="sale-items-table" id="empBalancesTable">
+						<thead><tr><th>Type</th><th>Total</th><th>Used</th><th>Remaining</th></tr></thead>
+						<tbody id="empBalancesBody"></tbody>
+					</table>
+				</div>
+				<div style="display:flex; gap:10px; justify-content:flex-end; margin-top:20px;">
+					<button class="btn btn-outline close-modal"><span data-translate="cancelBtnText">Cancel</span></button>
+					<button class="btn btn-success" id="saveEmployee"><span id="saveEmployeeText">Save</span></button>
+				</div>
+			</div>
+		</div>
+		<!-- Edit Payroll Modal -->
+		<div class="modal" id="editPayrollModal">
+			<div class="modal-content" style="max-width:500px;">
+				<h3>Edit Payroll</h3>
+				<input type="hidden" id="editPayrollId">
+				<div class="form-group"><label>Deductions</label><input type="number" id="editDeductions" class="form-control" step="0.01" value="0"></div>
+				<div class="form-group"><label>Bonuses</label><input type="number" id="editBonuses" class="form-control" step="0.01" value="0"></div>
+				<div class="form-group"><label>Overtime (hours)</label><input type="number" id="editOvertime" class="form-control" step="0.1" value="0"></div>
+				<button class="btn btn-success" id="savePayrollChanges">Save</button>
+				<button class="btn btn-outline close-modal">Cancel</button>
+			</div>
+		</div>
+		<!-- Stock Movements Modal -->
+		<div class="modal" id="stockMovementsModal">
+			<div class="modal-content" style="max-width:800px; max-height:80vh; overflow-y:auto;">
+				<h3>Stock Movements History</h3>
+				<div id="stockMovementsContent"></div>
+				<button class="btn btn-outline close-modal" style="margin-top:15px;">Close</button>
+			</div>
+		</div>
+		<!-- Add/Edit Customer Modal -->
+		<div class="modal" id="customerModal">
+			<div class="modal-content" style="max-width:600px; max-height:80vh; overflow-y:auto;">
+				<h3 id="customerModalTitle">Add Customer</h3>
+				<input type="hidden" id="editCustomerId">
+				<div class="form-group"><label>Name *</label><input type="text" id="custName" class="form-control" required></div>
+				<div class="form-group"><label>Email</label><input type="email" id="custEmail" class="form-control"></div>
+				<div class="form-group"><label>Phone</label><input type="tel" id="custPhone" class="form-control"></div>
+				<div class="form-group"><label>Address</label><input type="text" id="custAddress" class="form-control"></div>
+				<div class="form-group"><label>Notes</label><textarea id="custNotes" class="form-control" rows="2"></textarea></div>
+				<button class="btn btn-success" id="saveCustomer">Save</button>
+				<button class="btn btn-outline close-modal">Cancel</button>
+			</div>
+		</div>
+		<!-- New Request Modal -->
+		<div class="modal" id="newRequestModal">
+			<div class="modal-content" style="max-width:600px; max-height:80vh; overflow-y:auto;">
+				<h3>New Request</h3>
+				<div class="form-group"><label>Request Type</label><select id="reqType" class="form-control"></select></div>
+				<div class="form-group"><label>Start Date</label><input type="date" id="reqStartDate" class="form-control"></div>
+				<div class="form-group"><label>End Date</label><input type="date" id="reqEndDate" class="form-control"></div>
+				<div class="form-group"><label>Duration</label><input type="text" id="reqDuration" class="form-control" readonly></div>
+				<div class="form-group"><label>Return to Work</label><input type="date" id="reqReturn" class="form-control" readonly></div>
+				<div class="form-group"><label><input type="checkbox" id="reqRecurring"> Recurring Absence</label></div>
+				<div class="form-group"><label>Comment</label><textarea id="reqComment" class="form-control" rows="2"></textarea></div>
+				<div class="form-group"><label>Attachment</label><input type="file" id="reqAttachment" class="form-control" accept="image/*,.pdf"></div>
+				<button class="btn btn-success" id="submitRequest">Submit</button>
+				<button class="btn btn-outline close-modal">Cancel</button>
 			</div>
 		</div>
 	<!-- ========== END MODALS ========== -->
@@ -858,6 +1526,16 @@
 	<script src="js/users.js"></script>
 	<script src="js/cashiers.js"></script>
 	<script src="js/pos.js"></script>
+	<script src="js/employees.js"></script>
+	<script src="js/attendance.js"></script>
+	<script src="js/payroll.js"></script>
+	<script src="js/devices.js"></script>
+	<script src="js/alerts.js"></script>
+	<script src="js/customers.js"></script>
+	<script src="js/approvals.js"></script>
+	<script src="js/requests.js"></script>
+	<script src="js/notifications.js"></script>
+	<script src="js/search.js"></script>
 	<script src="js/pagination.js"></script>
 	<datalist id="docTypesList">
 		<option value="Commercial Register">

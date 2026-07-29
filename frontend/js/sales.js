@@ -23,6 +23,7 @@ function groupSales(salesArray) {
                 id: baseId,
                 date: s.date,
                 customer: s.customer,
+				customer_id: s.customer_id,
                 items: 0,
                 total: 0,
                 status: s.status,
@@ -34,18 +35,25 @@ function groupSales(salesArray) {
             };
         }
         const group = grouped[baseId];
+		group.customer_id = s.customer_id;
         group.items += s.items || 0;
-        const lineTotal = s.total || 0;
+        // const lineTotal = s.total || 0;
+        const lineTotal = parseFloat(s.total) || 0;
         group.total += lineTotal;
+        if (isNaN(group.total)) group.total = 0;
         group.products.push({
             productId: s.productId,
             name: DataStore.getProducts().find(p => p.id === s.productId)?.name || 'Unknown',
             category: s.category || '',
             quantity: s.items,
-            unitPrice: s.total / s.items,
+            // unitPrice: s.total / s.items,
+            unitPrice: (s.total && s.items) ? s.total / s.items : 0,
             total: lineTotal
         });
         if (s.category) group.categories.add(s.category);
+    });
+    Object.values(grouped).forEach(g => {
+        if (isNaN(g.total)) g.total = 0;
     });
     return Object.values(grouped).map(g => {
         const discountAmount = g.total * g.discount_percent / 100;
@@ -66,35 +74,51 @@ function groupSales(salesArray) {
 document.addEventListener('DOMContentLoaded', () => {
 
     // ========== فتح مودال بيع جديد ==========
-    document.getElementById('addNewSale').onclick = async function(e) {
-        e.preventDefault();
-        if (!appState.isAuthenticated || !hasPermission('sales')){
-			return;
-		}
-		if (!hasPermission('addSale')) {
-			document.getElementById('addNewSale').style.display = 'none';
-			//return;
-		}
-        const prods = await apiGetProducts(1, 9999);
-        DataStore.setProducts(prods.products);
-        saleItems = [];
-        document.getElementById('saleCustomer').value = 'Walk-in Customer';
-        document.getElementById('saleDiscount').value = 0;
-        document.getElementById('saleTax').value = 0;
-        document.getElementById('salePaymentMethod').value = 'Cash';
-        document.getElementById('saleNotes').value = '';
-        document.getElementById('saleItemsBody').innerHTML = '';
+document.getElementById('addNewSale').onclick = async function(e) {
+    e.preventDefault();
+    if (!appState.isAuthenticated || !hasPermission('sales')) {
+        return;
+    }
+    if (!hasPermission('addSale')) {
+        document.getElementById('addNewSale').style.display = 'none';
+        // return;
+    }
+    const prods = await apiGetProducts(1, 9999);
+    DataStore.setProducts(prods.products);
+    await loadCustomersForSale();
+    saleItems = [];
 
-        // تاريخ اليوم
-        const now = new Date();
-        const localDatetime = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-        document.getElementById('saleDate').value = localDatetime;
+    // ✅ التحقق من وجود العناصر قبل تعيين القيم
+    const customerEl = document.getElementById('saleCustomer');
+    if (customerEl) customerEl.value = 'Walk-in Customer';
 
-        addSaleItemRow();
-        updateSaleTotal();
-        document.getElementById('newSaleModal').classList.add('active');
-    };
+    const discountEl = document.getElementById('saleDiscount');
+    if (discountEl) discountEl.value = 0;
 
+    const taxEl = document.getElementById('saleTax');
+    if (taxEl) taxEl.value = 0;
+
+    const paymentEl = document.getElementById('salePaymentMethod');
+    if (paymentEl) paymentEl.value = 'Cash';
+
+    const notesEl = document.getElementById('saleNotes');
+    if (notesEl) notesEl.value = '';
+
+    const itemsBody = document.getElementById('saleItemsBody');
+    if (itemsBody) itemsBody.innerHTML = '';
+
+    // تاريخ اليوم
+    const now = new Date();
+    const localDatetime = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    const dateEl = document.getElementById('saleDate');
+    if (dateEl) dateEl.value = localDatetime;
+
+    addSaleItemRow();
+    updateSaleTotal();
+
+    const modal = document.getElementById('newSaleModal');
+    if (modal) modal.classList.add('active');
+};
     // ========== زر إضافة صف جديد ==========
     document.getElementById('addSaleItemBtn').onclick = () => addSaleItemRow();
 
@@ -171,15 +195,26 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        const customer = document.getElementById('saleCustomer').value.trim() || 'Walk-in Customer';
+        const customerEl = document.getElementById('saleCustomer');
+		const customer = customerEl ? customerEl.value.trim() : 'Walk-in Customer';
         if (!customer) { showToast('Please enter a customer name.', 'error'); return; }
 
-        const discount = parseFloat(document.getElementById('saleDiscount').value) || 0;
+        const discountEl = document.getElementById('saleDiscount');
+		const discount = discountEl ? parseFloat(discountEl.value) || 0 : 0;
         if (discount < 0 || discount > 100) { showToast('Discount must be between 0 and 100.', 'error'); return; }
 
-        const paymentMethod = document.getElementById('salePaymentMethod').value;
-        const notes = document.getElementById('saleNotes').value;
-        const localDateStr = document.getElementById('saleDate').value;
+		const taxEl = document.getElementById('saleTax');
+		const tax = taxEl ? parseFloat(taxEl.value) || 0 : 0;
+		
+		
+        const paymentEl = document.getElementById('salePaymentMethod');
+		const paymentMethod = paymentEl ? paymentEl.value : 'Cash';
+		
+        const notesEl = document.getElementById('saleNotes');
+		const notes = notesEl ? notesEl.value : '';
+		
+        const dateEl = document.getElementById('saleDate');
+		const localDateStr = dateEl ? dateEl.value : '';
         if (!localDateStr) { showToast('Please select a date.', 'error'); return; }
 
         const selectedDate = new Date(localDateStr);
@@ -202,24 +237,44 @@ document.addEventListener('DOMContentLoaded', () => {
         }));
 
         try {
-            const taxPercent = parseFloat(document.getElementById('saleTax')?.value) || 0;
-            await apiCreateMultiSale(customer, items, discount, taxPercent, paymentMethod, notes, appState.currentUser.name, utcDateStr);
+			const taxPercent = parseFloat(document.getElementById('saleTax')?.value) || 0;
+			
+			const customerSelect = document.getElementById('saleCustomerSelect');
+			const customerId = customerSelect.value || null;
+			const customer = customerSelect.options[customerSelect.selectedIndex]?.dataset?.name || 'Walk-in Customer';
 
-            const prodsData = await apiGetProducts(1, 9999);
-            DataStore.setProducts(prodsData.products);
-            await loadSalesPage(currentSalesPage);
+			const prodsData = await apiGetProducts(1, 9999);
+			DataStore.setProducts(prodsData.products);
+			await loadSalesPage(currentSalesPage);
 
+			if (typeof window.checkShift === 'function') {
+				await window.checkShift();
+			}
+
+			renderInventoryTable();
+			renderDashboardInventory();
+			updateDashboardStats();
+			
+			// ✅ خلّي الاستدعاء هنا (بعد ما الواجهة اتحدثت)
+			await apiCreateMultiSale(customer, items, discount, taxPercent, paymentMethod, notes, appState.currentUser.name, utcDateStr, customerId);
+			
+            const salesRes = await fetch(`${API_BASE}/sales?page=1&limit=9999`, {
+                headers: { 'Authorization': `Bearer ${appState.token}` }
+            });
+            if (salesRes.ok) {
+                const salesData = await salesRes.json();
+                DataStore.setSales(salesData.sales);
+                updateSalesStats();
+            }
+            
+            // ✅ إعادة تحميل صفحة POS (إذا كانت مفتوحة)
             if (typeof window.checkShift === 'function') {
-                await window.checkShift();
+                await window.checkShift(); // ستقوم بجلب المبيعات وتحديث pos
             }
 
-            renderInventoryTable();
-            renderDashboardInventory();
-            updateDashboardStats();
-
-            document.getElementById('newSaleModal').classList.remove('active');
-            showToast('Sale completed!', 'success');
-        } catch (err) {
+			document.getElementById('newSaleModal').classList.remove('active');
+			showToast('Sale completed!', 'success');
+		} catch (err) {
             showToast(err.message, 'error');
         } finally {
             isProcessingSale = false;
@@ -287,6 +342,14 @@ document.addEventListener('DOMContentLoaded', () => {
 		currentSalesPage = 1;
 		loadSalesPage(1);
 	});
+	
+	document.getElementById('filterCustomerSelect')?.addEventListener('change', () => {
+		allSalesForFilter = [];
+		currentSalesPage = 1;
+		loadSalesPage(1);
+	});
+	
+	if (appState.isAuthenticated) loadCustomerFilter();
 });
 
 function isAnySalesFilterActive() {
@@ -300,6 +363,11 @@ function isAnySalesFilterActive() {
 }
 
 function addSaleItemRow() {
+	const container = document.getElementById('saleItemsBody');
+    if (!container) {
+        console.warn('saleItemsBody not found');
+        return;
+    }
     const row = document.createElement('tr');
     const categories = [...new Set(DataStore.getProducts()
         .map(p => p.category)
@@ -361,6 +429,8 @@ function updateRowTotal(row, index) {
 }
 
 function updateSaleTotal() {
+	const grandTotalEl = document.getElementById('saleGrandTotal');
+    if (!grandTotalEl) return;
     let subtotal = saleItems.reduce((sum, item) => sum + (item.price * item.quantity || 0), 0);
     const discount = parseFloat(document.getElementById('saleDiscount')?.value) || 0;
     const tax = parseFloat(document.getElementById('saleTax')?.value) || 0;
@@ -380,6 +450,7 @@ async function loadSalesPage(page) {
 		DataStore.setSales(data.sales);
         populateSaleCategoryFilter();
         applySalesFilters();
+        updateSalesStats();
     } catch (err) {
         console.error('Error loading sales:', err);
         showToast('Error loading sales data', 'error');
@@ -396,11 +467,11 @@ function applySalesFilters() {
     const total = document.getElementById('filterTotal')?.value;
     const status = document.getElementById('filterSaleStatus')?.value;
     const filterCategory = document.getElementById('filterSaleCategory')?.value || '';
+    
+    // ✅ تعريف المتغير الصحيح من الـ select
+    const filterCustomerId = document.getElementById('filterCustomerSelect')?.value || '';
 
-    // تجميع الفواتير أولاً
     let grouped = groupSales(currentSales);
-	//populateSaleCategoryFilter(grouped); // مررنا grouped حتى لا نعيد تجميعه
-    // تطبيق الفلاتر على المجموعات
     let filtered = grouped.filter(g => {
         const matchDate = date ? (g.date || '').toLowerCase().includes(date) : true;
         const matchID = transID ? g.id.toLowerCase().includes(transID) : true;
@@ -409,7 +480,11 @@ function applySalesFilters() {
         const matchTotal = total ? Math.abs(g.total - total) < 0.001 : true;
         const matchStatus = status ? g.status === status : true;
         const matchCategory = filterCategory ? (g.categoriesSet && g.categoriesSet.has(filterCategory)) : true;
-        return matchDate && matchID && matchCust && matchItems && matchTotal && matchCategory && matchStatus;
+        
+        // ✅ واستخدامه هنا
+        const matchCustId = filterCustomerId ? (g.customer_id == filterCustomerId) : true;
+        
+        return matchDate && matchID && matchCust && matchCustId && matchItems && matchTotal && matchCategory && matchStatus;
     });
 
     // ترتيب
@@ -778,4 +853,71 @@ function populateSaleCategoryFilter() {
     } else {
         select.value = ''; // يرجع All لو التصنيف مش موجود
     }
+}
+
+async function loadCustomersForSale() {
+    const res = await fetch('/api/customers?limit=999', { headers: { 'Authorization': `Bearer ${appState.token}` } });
+    const data = await res.json();
+    const sel = document.getElementById('saleCustomerSelect');
+    sel.innerHTML = '<option value="">Walk-in Customer</option>';
+    data.customers.forEach(c => {
+        sel.innerHTML += `<option value="${c.id}" data-name="${c.name}">${c.name} (${c.phone || 'No phone'})</option>`;
+    });
+}
+
+async function loadCustomerFilter() {
+    if (!appState.isAuthenticated) return; // ✅ متحاولش لو المستخدم مش عامل login
+    try {
+        const res = await fetch('/api/customers?limit=999', { headers: { 'Authorization': `Bearer ${appState.token}` } });
+        if (!res.ok) return; // لو رجع 401 أو أي خطأ، أخرج بهدوء
+        const data = await res.json();
+        const sel = document.getElementById('filterCustomerSelect');
+        if (!sel) return;
+        sel.innerHTML = '<option value="">All Customers</option>';
+        data.customers.forEach(c => {
+            sel.innerHTML += `<option value="${c.id}">${c.name}</option>`;
+        });
+    } catch (err) {
+        console.warn('Customer filter load failed:', err); // تسجيل الخطأ بدون كسر الصفحة
+    }
+}
+
+// ========== تحديث إحصائيات المبيعات ==========
+function updateSalesStats() {
+    const allSales = DataStore.getSales();
+    if (!allSales || allSales.length === 0) {
+        document.getElementById('todaySalesValue').innerText = '$0';
+        document.getElementById('monthlySalesValue').innerText = '$0';
+        document.getElementById('transactionCount').innerText = '0';
+        return;
+    }
+
+    const groups = groupSales(allSales);
+    const totalTransactions = groups.length;
+
+    // حساب مبيعات اليوم
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const todaySales = groups
+        .filter(g => {
+            const saleDate = new Date(g.date);
+            saleDate.setHours(0, 0, 0, 0);
+            return saleDate.getTime() === today.getTime();
+        })
+        .reduce((sum, g) => sum + g.total, 0);
+
+    // حساب مبيعات الشهر الحالي
+    const currentMonth = today.getMonth();
+    const currentYear = today.getFullYear();
+    const monthlySales = groups
+        .filter(g => {
+            const saleDate = new Date(g.date);
+            return saleDate.getMonth() === currentMonth && saleDate.getFullYear() === currentYear;
+        })
+        .reduce((sum, g) => sum + g.total, 0);
+
+    // تحديث العناصر في الواجهة
+    document.getElementById('todaySalesValue').innerText = formatPrice(todaySales);
+    document.getElementById('monthlySalesValue').innerText = formatPrice(monthlySales);
+    document.getElementById('transactionCount').innerText = totalTransactions;
 }

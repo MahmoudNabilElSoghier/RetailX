@@ -26,42 +26,66 @@ const permissions = {
         addSale: true, deleteSale: true,
         addSupplier: true, editSupplier: true, deleteSupplier: true,
         manageUsers: true, importExport: true,
-        cashiers: true
+        cashiers: true,
+		hr: true, payroll: true, attendance: true, devices: true,
+		alerts: true,
+		myRequests: true,
+		approvals: true,
     },
     clerk: { 
         dashboard: true, inventory: true, reports: true,
         addProduct: true, editProduct: true, deleteProduct: false,
         addSale: false, deleteSale: false,
         addSupplier: false, editSupplier: false, deleteSupplier: false,
-        manageUsers: false, importExport: false 
+        manageUsers: false, importExport: false,
+		hr: false, payroll: false, attendance: false, devices: false,
+		alerts: false,
+		myRequests: false,
+		approvals: false,
     },
     cashier: { 
         dashboard: false, sales: true,
         addProduct: false, editProduct: false, deleteProduct: false,
         addSale: true, deleteSale: false,
         addSupplier: false, editSupplier: false, deleteSupplier: false,
-        manageUsers: false, importExport: false 
+        manageUsers: false, importExport: false,
+		hr: false, payroll: false, attendance: false, devices: false,
+		alerts: false,
+		myRequests: false,
+		approvals: false,
     },
     sales: { 
         dashboard: false, sales: true, reports: true,
         addProduct: false, editProduct: false, deleteProduct: false,
         addSale: true, deleteSale: false,
         addSupplier: false, editSupplier: false, deleteSupplier: false,
-        manageUsers: false, importExport: false 
+        manageUsers: false, importExport: false,
+		hr: false, payroll: false, attendance: false, devices: false,
+		alerts: false,
+		myRequests: false,
+		approvals: false,
     },
     user: { 
         dashboard: false, inventory: false, sales: false, reports: false, suppliers: false, settings: false,
         addProduct: false, editProduct: false, deleteProduct: false,
         addSale: false, deleteSale: false,
         addSupplier: false, editSupplier: false, deleteSupplier: false,
-        manageUsers: false, importExport: false 
+        manageUsers: false, importExport: false,
+		hr: false, payroll: false, attendance: false, devices: false,
+		alerts: false,
+		myRequests: false,
+		approvals: false,
     },
     viewer: { 
         dashboard: false, inventory: false, sales: false, reports: false, suppliers: false, settings: false,
         addProduct: false, editProduct: false, deleteProduct: false,
         addSale: false, deleteSale: false,
         addSupplier: false, editSupplier: false, deleteSupplier: false,
-        manageUsers: false, importExport: false 
+        manageUsers: false, importExport: false,
+		hr: false, payroll: false, attendance: false, devices: false,
+		alerts: false,
+		myRequests: false,
+		approvals: false,
     }
 };
 
@@ -70,8 +94,43 @@ function hasPermission(permission) {
     return permissions[appState.currentUser.role]?.[permission] === true;
 }
 
-function formatPrice(price) {
-    return appState.currency + parseFloat(price).toFixed(2);
+// function formatPrice(price) {
+//     return appState.currency + parseFloat(price).toFixed(2);
+// }
+
+function formatPrice(value) {
+    const num = parseFloat(value);
+    if (isNaN(num)) return '$0.00';
+    return '$' + num.toFixed(2);
+}
+// ========== دالة موحدة لتحويل تواريخ المبيعات ==========
+function parseSaleDate(dateStr) {
+    if (!dateStr) return null;
+    let d = new Date(dateStr);
+    if (!isNaN(d.getTime())) return d;
+
+    // محاولة 2: إزالة الفواصل والمسافات الزائدة
+    const cleaned = dateStr.replace(/,/g, '').trim();
+    d = new Date(cleaned);
+    if (!isNaN(d.getTime())) return d;
+
+    // محاولة 3: تحليل يدوي لتنسيق MM/DD/YYYY HH:MM:SS AM/PM
+    const parts = dateStr.split(/[\s,:-]+/);
+    if (parts.length >= 6) {
+        const month = parseInt(parts[0]) - 1;
+        const day = parseInt(parts[1]);
+        const year = parseInt(parts[2]);
+        let hours = parseInt(parts[3]);
+        const minutes = parseInt(parts[4]);
+        const seconds = parseInt(parts[5]);
+        const ampm = parts[6]?.toUpperCase();
+        if (ampm === 'PM' && hours < 12) hours += 12;
+        if (ampm === 'AM' && hours === 12) hours = 0;
+        const parsed = new Date(year, month, day, hours, minutes, seconds);
+        if (!isNaN(parsed.getTime())) return parsed;
+    }
+
+    return null; // فشل التحويل
 }
 
 let currentLang = 'en';

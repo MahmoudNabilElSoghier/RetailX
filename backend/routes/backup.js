@@ -1,21 +1,32 @@
 // routes/backup.js
 const express = require('express');
-const { getDB } = require('../db');
+const { query } = require('../db');
 const { authenticate } = require('../authMiddleware');
 
 const router = express.Router();
 router.use(authenticate);
 
-router.get('/', (req, res) => {
-    const db = getDB();
-    const backup = {
-        products: db.prepare('SELECT * FROM products').all(),
-        sales: db.prepare('SELECT * FROM sales').all(),
-        suppliers: db.prepare('SELECT * FROM suppliers').all(),
-        users: db.prepare('SELECT id, name, email, role, created_at FROM users').all(),
-        date: new Date().toISOString()
-    };
-    res.json(backup);
+router.get('/', async (req, res) => {
+    try {
+        // جلب جميع البيانات من الجداول المطلوبة
+        const productsResult = await query('SELECT * FROM products');
+        const salesResult = await query('SELECT * FROM sales');
+        const suppliersResult = await query('SELECT * FROM suppliers');
+        const usersResult = await query('SELECT id, name, email, role, created_at FROM users');
+
+        const backup = {
+            products: productsResult.rows,
+            sales: salesResult.rows,
+            suppliers: suppliersResult.rows,
+            users: usersResult.rows,
+            date: new Date().toISOString()
+        };
+
+        res.json(backup);
+    } catch (err) {
+        console.error('Error creating backup:', err);
+        res.status(500).json({ error: 'Failed to create backup' });
+    }
 });
 
 module.exports = router;

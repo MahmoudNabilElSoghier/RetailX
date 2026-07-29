@@ -5,14 +5,20 @@ let posSales = [];
 
 window.checkShift = async function() {
     try {
-        const res = await fetch(`${API_BASE}/shifts/my-shift`, {
-            headers: { 'Authorization': `Bearer ${appState.token}` }
-        });
-        if (!res.ok) {
-            const err = await res.json().catch(() => ({}));
-            throw new Error(err.error || 'Failed to fetch shift');
+        // const res = await fetch(`${API_BASE}/shifts/my-shift`, {
+        //     headers: { 'Authorization': `Bearer ${appState.token}` }
+        // });
+        // if (!res.ok) {
+        //     const err = await res.json().catch(() => ({}));
+        //     throw new Error(err.error || 'Failed to fetch shift');
+        // }
+        // const shift = await res.json();
+        const salesRes = await fetch(`${API_BASE}/sales?page=1&limit=9999`, { headers: { 'Authorization': `Bearer ${appState.token}` } });
+        if (salesRes.ok) {
+            const salesData = await salesRes.json();
+            DataStore.setSales(salesData.sales);
         }
-        const shift = await res.json();
+        const shift = await apiGetMyShift();
         posShift = shift;
         const startBtn = document.getElementById('posStartShift');
         const endBtn = document.getElementById('posEndShift');
@@ -125,7 +131,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (appState.isAuthenticated) window.checkShift();
 
     document.addEventListener('salesDataReady', () => {
-        window.checkShift();
+        // window.checkShift();
+        if (posShift) loadPOSData();
     });
 
     if (typeof window.checkShift === 'function' && DataStore.getSales().length > 0) {
@@ -138,23 +145,44 @@ function loadPOSData() {
         console.warn('loadPOSData called but posShift is null');
         return;
     }
+    let shiftStart;
+    try {
+        // لو الـ start_time نص، حاول تحوله لتاريخ
+        shiftStart = new Date(posShift.start_time);
+        // لو مش valid، جرب تحوله كـ ISO (لو مش، استخدم الوقت الحالي)
+        if (isNaN(shiftStart.getTime())) {
+            // جرب تحويل النص إلى تاريخ بافتراض صيغة locale
+            shiftStart = new Date(posShift.start_time.replace(' ', 'T'));
+        }
+        if (isNaN(shiftStart.getTime())) {
+            console.warn('Invalid shift start time, using current time');
+            shiftStart = new Date();
+        }
+    } catch (e) {
+        console.warn('Error parsing shift start time:', e);
+        shiftStart = new Date();
+    }
     const allSales = DataStore.getSales();
-    const shiftStart = new Date(posShift.start_time);
+    //const shiftStart = new Date(posShift.start_time);
     const myName = appState.currentUser.name;
 
-    posSales = allSales.filter(s => s.cashier === myName && new Date(s.date) >= shiftStart);
-
-    const totalSales = posSales.reduce((sum, s) => sum + s.total, 0);
+    //posSales = allSales.filter(s => s.cashier === myName && new Date(s.date) >= shiftStart);
+    posSales = allSales.filter(s => {
+        const saleDate = parseSaleDate(s.date);
+        if (!saleDate) return false;
+        const shiftStartTime = shiftStart.getTime();
+        const saleTime = saleDate.getTime();
+        const tolerance = 60 * 1000;
+        return s.cashier === myName && (saleTime >= shiftStartTime - tolerance);
+    });
     const groupedPOS = groupSales(posSales);
+    const totalSales = groupedPOS.reduce((sum, g) => sum + g.total, 0);
     const totalItems = groupedPOS.reduce((sum, g) => sum + g.items, 0);
     const totalInvoices = groupedPOS.length;
 
-    const posTotalSales = document.getElementById('posTotalSales');
-    const posTotalInvoices = document.getElementById('posTotalInvoices');
-    const posTotalItems = document.getElementById('posTotalItems');
-    if (posTotalSales) posTotalSales.innerText = formatPrice(totalSales);
-    if (posTotalInvoices) posTotalInvoices.innerText = totalInvoices;
-    if (posTotalItems) posTotalItems.innerText = totalItems;
+    document.getElementById('posTotalSales').innerText = formatPrice(totalSales);
+    document.getElementById('posTotalInvoices').innerText = totalInvoices;
+    document.getElementById('posTotalItems').innerText = totalItems;
 
     const tbody = document.getElementById('posSalesTable');
     if (!tbody) return;

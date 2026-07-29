@@ -9,6 +9,7 @@ let allSuppliersForFilter = []; // للتخزين المؤقت عند الفلت
 let supplierEditingId = null;
 let allCategories = [];
 let selectedCategories = [];
+let categoriesData = [];
 
 async function loadInitialProducts() {
     const result = await apiGetProducts(1, 9999);
@@ -16,9 +17,20 @@ async function loadInitialProducts() {
     allCategories = [...new Set(result.products.map(p => p.category).filter(Boolean))].sort();
 }
 
+async function loadCategories() {
+    try {
+        const result = await apiGetCategories();
+        categoriesData = result.data || [];
+        allCategories = categoriesData.map(c => c.name);
+    } catch (err) {
+        console.error('Failed to load categories:', err);
+        allCategories = [];
+    }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     if (appState.isAuthenticated) {
-        loadInitialProducts();
+        loadCategories();
         loadSupplierPage(1);
     }
 
@@ -27,7 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		if (!hasPermission('addSupplier')) {
 			document.getElementById('addNewSupplier').style.display = 'none';
 		}
-        if (!allCategories.length) await loadInitialProducts();
+        if (!categoriesData.length) await loadCategories();
         clearSupplierForm();
         supplierEditingId = null;
         document.getElementById('addSupplierModal').classList.add('active');
@@ -36,6 +48,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('submitSupplier').onclick = async () => {
         if (!hasPermission('suppliers')) return;
+		// بعد تعريف supplier، وقبل الإرسال
+		selectedCategories = selectedCategories.filter(c => c && typeof c === 'string' && c.trim() !== '');
+        // console.log('🟢 Saving categories:', selectedCategories); // للتأكد
         const supplier = {
             name: document.getElementById('supplierNameInput').value.trim(),
             contact: document.getElementById('supplierContactInput').value.trim(),
@@ -49,13 +64,27 @@ document.addEventListener('DOMContentLoaded', () => {
             productsSuppliedList: selectedCategories
         };
         if (!supplier.name || !supplier.email) return showToast('Name and email required', 'error');
+         let newSupplierId = null;
         try {
+            // console.log('🔵 Before if, supplierEditingId =', supplierEditingId);
+            // console.log('🔵 Type of supplierEditingId =', typeof supplierEditingId);
+            // console.log('🔍 supplierEditingId:', supplierEditingId);
+            // console.log('📤 Sending supplier data:', supplier);
             if (supplierEditingId) {
+                // console.log('🔵 Entering UPDATE branch');
                 await apiUpdateSupplier(supplierEditingId, supplier);
+                showToast('Supplier updated successfully!', 'success');
+                newSupplierId = supplierEditingId;
             } else {
-                await apiCreateSupplier(supplier);
+                // console.log('🔵 Entering CREATE branch');
+                const result = await apiCreateSupplier(supplier);
+                showToast('Supplier created successfully!', 'success');
+                newSupplierId = result.id;
             }
-            
+            if (!newSupplierId) {
+                showToast('Supplier ID not found. Cannot upload documents.', 'error');
+                return;
+            }
             // --- رفع المستندات الجديدة (الصفوف التي تحتوي على ملفات) ---
             const docRows = document.querySelectorAll('#supplierDocsBody tr');
             for (const row of docRows) {
@@ -84,9 +113,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     formData.append('issue_date', issue);
                     formData.append('expiry_date', expiry);
                     try {
-                        await apiUploadSupplierDocument(supplierEditingId || supplier.id, formData);
+                        // console.log('📤 Uploading document for supplier:', supplierEditingId || supplier.id);
+                        // await apiUploadSupplierDocument(supplierEditingId || supplier.id, formData);
+                        await apiUploadSupplierDocument(newSupplierId, formData); // ✅ استخدام newSupplierId
                     } catch (err) {
                         console.error('Failed to upload doc', err);
+                        showToast('Failed to upload document: ' + err.message, 'error');
                     }
                     finally {
                         resetButton(btn);
@@ -94,7 +126,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
             // --------------------------------------------
-
+            allSuppliersForFilter = []; // مسح الكاش المؤقت
+            currentSupplierPage = 1; // ✅ إعادة تعيين الصفحة إلى 1
             await loadSupplierPage(currentSupplierPage);
             document.getElementById('addSupplierModal').classList.remove('active');
             clearSupplierForm();
@@ -141,20 +174,15 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         try {
-            await apiCreateProduct({
-                name: '__category_placeholder__',
-                sku: 'CAT-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6),
-                category: newCat,
-                quantity: 0,
-                reorderLevel: 0,
-                price: 0,
-                supplier: 'System'
-            });
-            allCategories.push(newCat);
-            allCategories.sort();
+            // ✅ نضيف الفئة مباشرة في جدول categories (من غير منتج وهمي)
+            await apiAddCategory(newCat);
+            
+            // نحدث القائمة محلياً
+            await loadCategories(); // نعيد تحميل الفئات من الـ API
             if (!selectedCategories.includes(newCat)) selectedCategories.push(newCat);
             renderCategoriesCheckboxes(document.querySelector('.multi-select-search')?.value || '');
             input.value = '';
+            showToast('Category added successfully!', 'success');
         } catch (err) {
             showToast('Failed to save category: ' + err.message, 'error');
         }
@@ -207,6 +235,7 @@ async function loadSupplierPage(page) {
         } else {
             const data = await apiGetSuppliers(page, supplierLimit);
             currentSuppliers = data.suppliers;
+            // console.log('📦 Loaded suppliers:', data.suppliers);
             DataStore.setSuppliers(currentSuppliers);
             totalSupplierPages = data.pages;
             applySupplierFilters();
@@ -228,42 +257,61 @@ function renderCategoriesCheckboxes(filter = '') {
         container.innerHTML = '<div style="padding:10px; color:var(--dark-text-lighter);">No categories found</div>';
         return;
     }
-    container.innerHTML = filtered.map(cat => `
-        <label class="multi-select-item">
-            <input type="checkbox" value="${cat}" ${selectedCategories.includes(cat) ? 'checked' : ''} onchange="toggleCategorySelect('${cat}', this.checked)">
-            <span>${cat}</span>
-            <span style="margin-left:auto; color:var(--danger); cursor:pointer; font-size:14px;" onclick="event.preventDefault(); deleteCategoryFromList('${cat}');"> <i class="fas fa-trash-alt"></i> </span>
-        </label>
-    `).join('');
+    container.innerHTML = filtered.map(cat => {
+        const catData = categoriesData.find(c => c.name === cat);
+        const id = catData?.id || '';
+        return `
+            <label class="multi-select-item">
+                <input type="checkbox" value="${cat}" ${selectedCategories.includes(cat) ? 'checked' : ''} data-category="${cat}" data-id="${id}">
+                <span>${cat}</span>
+                <span style="margin-left:auto; color:var(--danger); cursor:pointer; font-size:14px;" onclick="event.preventDefault(); deleteCategoryFromList('${cat}');"> <i class="fas fa-trash-alt"></i> </span>
+            </label>
+        `;
+    }).join('');
+	
+	 // ✅ إضافة مستمعي الأحداث مع data-category
+    container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', function() {
+            const category = this.dataset.category;
+            if (!category || typeof category !== 'string') return;
+            if (this.checked) {
+                if (!selectedCategories.includes(category)) selectedCategories.push(category);
+            } else {
+                selectedCategories = selectedCategories.filter(c => c !== category);
+            }
+            // console.log('Updated selectedCategories:', selectedCategories);
+        });
+    });
 }
 
 window.toggleCategorySelect = function(category, isChecked) {
-    if (isChecked) {
+    if (!category || typeof category !== 'string') return; // تجاهل القيم غير الصالحة
+	if (isChecked) {
         if (!selectedCategories.includes(category)) selectedCategories.push(category);
     } else {
         selectedCategories = selectedCategories.filter(c => c !== category);
     }
 };
 
-window.deleteCategoryFromList = function(category) {
-    const realProducts = DataStore.getProducts().filter(p => p.category === category && p.name !== '__category_placeholder__');
-    if (realProducts.length > 0) {
-        showToast(`Cannot delete category "${category}". It is used by ${realProducts.length} real product(s).`, 'error');
+window.deleteCategoryFromList = async function(categoryName) {
+    // 1. نبحث عن الـ ID بتاع الفئة
+    const category = categoriesData.find(c => c.name === categoryName);
+    if (!category) {
+        showToast('Category not found', 'error');
         return;
     }
-    if (confirm(`Are you sure you want to delete the category "${category}"?`)) {
-        const placeholder = DataStore.getProducts().find(p => p.category === category && p.name === '__category_placeholder__');
-        if (placeholder) {
-            apiDeleteProduct(placeholder.id).then(() => {
-                allCategories = allCategories.filter(c => c !== category);
-                selectedCategories = selectedCategories.filter(c => c !== category);
-                renderCategoriesCheckboxes(document.querySelector('.multi-select-search')?.value || '');
-            }).catch(err => showToast('Failed to delete category: ' + err.message, 'error'));
-        } else {
-            allCategories = allCategories.filter(c => c !== category);
-            selectedCategories = selectedCategories.filter(c => c !== category);
-            renderCategoriesCheckboxes(document.querySelector('.multi-select-search')?.value || '');
-        }
+
+    // 2. نتأكد إن الفئة مش مرتبطة بمنتجات حقيقية (هياخدها من الـ API)
+    if (!confirm(`Are you sure you want to delete the category "${categoryName}"?`)) return;
+
+    try {
+        await apiDeleteCategory(category.id);
+        await loadCategories(); // نحدث القائمة
+        selectedCategories = selectedCategories.filter(c => c !== categoryName);
+        renderCategoriesCheckboxes(document.querySelector('.multi-select-search')?.value || '');
+        showToast('Category deleted successfully!', 'success');
+    } catch (err) {
+        showToast('Failed to delete category: ' + err.message, 'error');
     }
 };
 
@@ -327,19 +375,19 @@ window.editSupplier = async function(id) {
     if (!hasPermission('suppliers')) return;
     const s = DataStore.getSuppliers().find(s => s.id === id);
     if (!s) return;
-    if (!allCategories.length) await loadInitialProducts();
+    if (!categoriesData.length) await loadCategories();
     
-    document.getElementById('supplierNameInput').value = s.name;
+     document.getElementById('supplierNameInput').value = s.name || '';
     document.getElementById('supplierCodeDisplay').value = s.supplier_code || '';
     document.getElementById('supplierContactInput').value = s.contact || '';
-    document.getElementById('supplierEmailInput').value = s.email;
+    document.getElementById('supplierEmailInput').value = s.email || '';
     document.getElementById('supplierPhoneInput').value = s.phone || '';
     document.getElementById('supplierAddress1').value = s.address1 || '';
     document.getElementById('supplierAddress2').value = s.address2 || '';
     document.getElementById('supplierWebsite').value = s.website || '';
     document.getElementById('supplierPaymentTerms').value = s.payment_terms || '';
-    document.getElementById('supplierLeadTimeInput').value = s.leadTime;
-    selectedCategories = s.productsSuppliedList || [];
+    document.getElementById('supplierLeadTimeInput').value = s.leadTime ?? 5;
+    selectedCategories = s.productsSuppliedList && Array.isArray(s.productsSuppliedList) ? s.productsSuppliedList : [];
     renderCategoriesCheckboxes();
     supplierEditingId = id;
     document.getElementById('addSupplierModal').classList.add('active');
@@ -408,15 +456,16 @@ function renderSuppliersTableHTML(suppliers) {
         tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">No suppliers found.</td></tr>';
         return;
     }
+    // console.log('🟣 Rendering suppliers:', suppliers);
     const startNumber = (currentSupplierPage - 1) * supplierLimit + 1;
     tbody.innerHTML = suppliers.map((s, index) => {
-        const categoriesHtml = (s.productsSuppliedList || []).map(c => `<span class="supplier-product-badge">${c}</span>`).join('') || '<span class="supplier-product-badge">No Categories</span>';
+        const categoriesHtml = (s.productsSuppliedList && Array.isArray(s.productsSuppliedList)) ? s.productsSuppliedList.map(c => `<span class="supplier-product-badge">${c}</span>`).join('') : '<span class="supplier-product-badge">No Categories</span>';
         return `<tr>
             <td>${startNumber + index}</td>
             <td style="font-family:monospace;">${s.supplier_code || '-'}</td>
-            <td>${s.name}</td>
+            <td>${s.name || '-'}</td>
             <td>${s.contact || '-'}</td>
-            <td>${s.email}</td>
+            <td>${s.email || '-'}</td>
             <td>${s.phone || '-'}</td>
             <td><div class="supplier-products-list">${categoriesHtml}</div></td>
             <td>

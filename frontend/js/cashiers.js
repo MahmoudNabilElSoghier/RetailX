@@ -168,7 +168,6 @@ function renderCashierCards(shifts) {
     if (!container) return;
     if (shifts.length === 0) {
         container.innerHTML = `<p data-translate="noActiveCashiers">No active cashiers at the moment.</p>`;
-        // ترجمة فورية
         const langObj = translations[currentLang] || translations['en'];
         const el = container.querySelector('[data-translate]');
         if (el && langObj[el.getAttribute('data-translate')]) {
@@ -179,27 +178,72 @@ function renderCashierCards(shifts) {
 
     const allSales = DataStore.getSales();
     const langObj = translations[currentLang] || translations['en'];
+    const tolerance = 60 * 1000; // 60 ثانية
 
     const grouped = {};
     shifts.forEach(s => {
         const key = `${s.branch} - ${s.department}`;
         if (!grouped[key]) grouped[key] = [];
-        
+
         const shiftStart = new Date(s.start_time);
+        if (isNaN(shiftStart.getTime())) {
+            shiftStart = new Date(s.start_time.replace(' ', 'T'));
+        }
+        if (isNaN(shiftStart.getTime())) {
+            return; // تجاهل الوردية غير الصالحة
+        }
+        const shiftStartTime = shiftStart.getTime();
+
+        // تصفية مبيعات هذا الكاشير خلال الوردية
         const cashierSales = allSales.filter(sale => {
-            return sale.cashier === s.cashier_name && new Date(sale.date) >= shiftStart;
+            try {
+                let saleDate = new Date(sale.date);
+                if (isNaN(saleDate.getTime())) {
+                    const cleaned = sale.date.replace(/,/g, '').trim();
+                    saleDate = new Date(cleaned);
+                }
+                if (isNaN(saleDate.getTime())) {
+                    const parts = sale.date.split(/[\s,:-]+/);
+                    if (parts.length >= 6) {
+                        const month = parseInt(parts[0]) - 1;
+                        const day = parseInt(parts[1]);
+                        const year = parseInt(parts[2]);
+                        let hours = parseInt(parts[3]);
+                        const minutes = parseInt(parts[4]);
+                        const seconds = parseInt(parts[5]);
+                        const ampm = parts[6]?.toUpperCase();
+                        if (ampm === 'PM' && hours < 12) hours += 12;
+                        if (ampm === 'AM' && hours === 12) hours = 0;
+                        saleDate = new Date(year, month, day, hours, minutes, seconds);
+                    }
+                }
+                if (isNaN(saleDate.getTime())) return false;
+
+                const saleTime = saleDate.getTime();
+                return sale.cashier?.trim() === s.cashier_name?.trim() &&
+                       (saleTime >= shiftStartTime - tolerance);
+            } catch (e) {
+                return false;
+            }
         });
-        
-        const totalSalesAmount = cashierSales.reduce((sum, sale) => sum + (sale.total || 0), 0);
-        const totalInvoices = cashierSales.length;
-        const totalItemsSold = cashierSales.reduce((sum, sale) => sum + (sale.items || 0), 0);
-        
+
+        // ✅ تجميع المبيعات لحساب الفواتير الصحيحة
+        const groupedCashierSales = groupSales(cashierSales);
+        let totalSalesAmount = 0;
+        let totalItemsSold = 0;
+        groupedCashierSales.forEach(g => {
+            const val = parseFloat(g.total);
+            if (!isNaN(val)) totalSalesAmount += val;
+            totalItemsSold += g.items || 0;
+        });
+        const totalInvoices = groupedCashierSales.length;
+
         s.stats = {
             totalSales: formatPrice(totalSalesAmount),
             invoices: totalInvoices,
             itemsSold: totalItemsSold
         };
-        
+
         grouped[key].push(s);
     });
 
@@ -225,7 +269,6 @@ function renderCashierCards(shifts) {
     }
     container.innerHTML = html;
 
-    // ترجمة فورية للكروت
     container.querySelectorAll('[data-translate]').forEach(el => {
         const key = el.getAttribute('data-translate');
         if (langObj[key]) {

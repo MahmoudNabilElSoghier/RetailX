@@ -92,6 +92,20 @@ body.logged-in .sidebar {
     display: flex;
 }
 
+.sidebar-item[data-page="alertsPage"] {
+    display: flex !important; /* يتجاوز أي إخفاء */
+}
+
+.sidebar-item[data-page="customersPage"] {
+    display: flex !important; /* يتجاوز أي إخفاء */
+}
+
+.sidebar-item[data-page="myRequestsPage"] {
+    display: flex !important; /* يتجاوز أي إخفاء */
+}
+.sidebar-item[data-page="approvalsPage"] {
+    display: flex !important; /* يتجاوز أي إخفاء */
+}
 
 /* ========== MAIN CONTENT AREA ========== */
 .main-content {
@@ -815,4 +829,130 @@ body.light-theme small[style*="color:#94a3b8"] {
 .btn-outline.loading {
     background: var(--primary);
     color: white;
+}
+
+/* HR Dashboard Cards Enhancement */
+#hrStatsRow .stat-card {
+    border-left: 4px solid var(--primary);
+    transition: all 0.3s ease;
+}
+#hrStatsRow .stat-card:nth-child(2) {
+    border-left-color: var(--warning);
+}
+#hrStatsRow .stat-card:nth-child(3) {
+    border-left-color: var(--info);
+}
+#hrStatsRow .stat-card:nth-child(4) {
+    border-left-color: var(--danger);
+}
+#hrStatsRow .stat-card h4 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+#hrStatsRow .stat-card h4::before {
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+    font-size: 1rem;
+}
+#hrStatsRow .stat-card:nth-child(1) h4::before { content: "\f0c0"; } /* users */
+#hrStatsRow .stat-card:nth-child(2) h4::before { content: "\f06a"; } /* exclamation-circle */
+#hrStatsRow .stat-card:nth-child(3) h4::before { content: "\f073"; } /* calendar */
+#hrStatsRow .stat-card:nth-child(4) h4::before { content: "\f071"; } /* warning */
+
+body.light-theme #hrStatsRow .stat-card {
+    background: #ffffff;
+    border: 1px solid var(--light-border);
+}
+
+
+.notification-center { position: relative; }
+.notification-bell {
+    background: rgba(30, 41, 59, 0.7);
+    border: 1px solid var(--dark-border);
+    border-radius: 8px; padding: 8px 12px; color: white;
+    cursor: pointer; transition: 0.3s; position: relative;
+}
+.notification-bell:hover { background: rgba(109, 40, 217, 0.2); }
+.notification-count {
+    position: absolute; top: -5px; right: -5px;
+    background: var(--danger); color: white;
+    font-size: 10px; width: 18px; height: 18px;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+}
+.notification-dropdown {
+    position: absolute; top: 40px; right: 0; width: 320px;
+    background: var(--dark-card); border: 1px solid var(--dark-border);
+    border-radius: 8px; display: none; z-index: 1001;
+}
+.notification-dropdown.active { display: block; }
+.notification-header {
+    display: flex; justify-content: space-between; padding: 15px;
+    border-bottom: 1px solid var(--dark-border);
+}
+.notification-list { max-height: 300px; overflow-y: auto; }
+.notification-item {
+    padding: 12px 15px; border-bottom: 1px solid var(--dark-border);
+    font-size: 13px; cursor: pointer; transition: 0.2s;
+}
+.notification-item:hover { background: rgba(109, 40, 217, 0.1); }
+.notification-item.unread { border-left: 3px solid var(--primary); }
+
+/* Global Search */
+.global-search-container {
+    position: relative;
+}
+.global-search-input {
+    background: rgba(30, 41, 59, 0.7);
+    border: 1px solid var(--dark-border);
+    border-radius: 8px;
+    padding: 8px 15px;
+    color: white;
+    width: 250px;
+    transition: 0.3s;
+}
+.global-search-input:focus {
+    border-color: var(--primary);
+    outline: none;
+    width: 300px;
+}
+.global-search-dropdown {
+    position: absolute;
+    top: 40px;
+    right: 0;
+    width: 400px;
+    background: var(--dark-card);
+    border: 1px solid var(--dark-border);
+    border-radius: 8px;
+    display: none;
+    z-index: 1001;
+    max-height: 400px;
+    overflow-y: auto;
+}
+.global-search-dropdown.active {
+    display: block;
+}
+.search-result-item {
+    padding: 10px 15px;
+    border-bottom: 1px solid var(--dark-border);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: 0.2s;
+}
+.search-result-item:hover {
+    background: rgba(109, 40, 217, 0.1);
+}
+.search-result-type {
+    font-size: 10px;
+    color: var(--primary-light);
+    text-transform: uppercase;
+}
+body.light-theme .global-search-input {
+    background: #f3f4f6;
+    color: #111827;
+}
+body.light-theme .global-search-dropdown {
+    background: #ffffff;
 }

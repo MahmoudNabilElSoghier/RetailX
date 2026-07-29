@@ -59,9 +59,12 @@ document.addEventListener('DOMContentLoaded', () => {
             renderDashboardInventory();
         });
     });
+	if (typeof loadHRStats === 'function') {
+        loadHRStats();
+    }
 });
 
-function updateDashboardStats() {
+async function updateDashboardStats() {
     document.getElementById('totalProducts').innerText = DataStore.getProducts().length;
     document.getElementById('lowStock').innerText = DataStore.getProducts().filter(p => p.quantity > 0 && p.quantity <= p.reorderLevel).length;
     document.getElementById('outOfStock').innerText = DataStore.getProducts().filter(p => p.quantity === 0).length;
@@ -79,6 +82,19 @@ function updateDashboardStats() {
 		badge.innerText = lowStockCount;
 		badge.style.display = lowStockCount > 0 ? 'flex' : 'none';
 	}
+	//const alertCount = await fetch('/api/alerts?status=new', { headers: { 'Authorization': `Bearer ${appState.token}` } }).then(r => r.json()).then(d => d.total).catch(() => 0);
+	let alertCount = 0;
+	if (appState.isAuthenticated && appState.token) {
+		try {
+			const data = await apiGetAlerts(1, 1, 'new');
+			alertCount = data.total || 0;
+		} catch (err) {
+			console.warn('Failed to fetch alert count:', err);
+		}
+	} else {
+		console.warn('Not authenticated, skipping alert count fetch');
+	}
+	document.getElementById('alertCount').innerText = alertCount;
 }
 
 function renderRecentActivity() {
@@ -106,6 +122,7 @@ function renderDashboardInventory() {
     const status = document.getElementById('filterDashStatus')?.value;
 
     let filtered = DataStore.getProducts().filter(p => {
+		if (p.name === '__category_placeholder__') return false;
         const matchName = name ? p.name.toLowerCase().includes(name) : true;
         const matchSKU = sku ? p.sku.toLowerCase().includes(sku) : true;
         const matchQty = quantity ? p.quantity == quantity : true;
@@ -146,3 +163,15 @@ function updateDashboardSortArrows() {
     const active = document.querySelector(`#dashboardInventoryTableMain th[data-sort="${dashInventorySort.field}"] .sort-arrow`);
     if (active) active.textContent = dashInventorySort.order === 'asc' ? ' ▲' : ' ▼';
 }
+
+async function loadHRStats() {
+    if (!hasPermission('hr')) return;
+    document.getElementById('hrStatsRow').style.display = 'block';
+    const res = await fetch('/api/hr-dashboard/stats', { headers: { 'Authorization': `Bearer ${appState.token}` } });
+    const data = await res.json();
+    document.getElementById('hrActiveEmps').innerText = data.totalEmployees;
+    document.getElementById('hrPendingReqs').innerText = data.pendingRequests;
+    document.getElementById('hrTodayAtt').innerText = data.todayAttendance;
+    document.getElementById('hrExpContracts').innerText = data.expiringContracts;
+}
+//loadHRStats();

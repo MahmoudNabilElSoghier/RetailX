@@ -3,11 +3,11 @@ const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const { getDB } = require('../db');
+const { query } = require('../db'); // استخدمنا query بدلاً من getDB
 const JWT_SECRET = process.env.JWT_SECRET || 'change_me_in_env';
 
 // ========== REGISTER ==========
-router.post('/register', (req, res) => {
+router.post('/register', async (req, res) => {
     try {
         let { name, email, password, role } = req.body;
 
@@ -25,11 +25,9 @@ router.post('/register', (req, res) => {
             return res.status(400).json({ error: 'Name, email and password required' });
         }
 
-        const db = getDB();
-
         // التأكد من أن الإيميل غير مسجل مسبقاً
-        const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(email);
-        if (existing) {
+        const existing = await query('SELECT id FROM users WHERE email = $1', [email]);
+        if (existing.rows.length > 0) {
             return res.status(400).json({ error: 'Email already registered' });
         }
 
@@ -37,21 +35,18 @@ router.post('/register', (req, res) => {
         const hashedPassword = bcrypt.hashSync(password, 10);
 
         // إدخال المستخدم الجديد
-        db.prepare('INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)').run(
-            name, email, hashedPassword, role
+        await query(
+            'INSERT INTO users (name, email, password, role) VALUES ($1, $2, $3, $4)',
+            [name, email, hashedPassword, role]
         );
-		
-		
-		db.prepare('INSERT INTO activity (type, message, time, user_id, user_name) VALUES (?, ?, ?, ?, ?)').run(
-			'user', `New user registered: ${name}`, new Date().toLocaleString(), null, name
-		);
-		
+
         // تسجيل النشاط
-		/*
-        db.prepare('INSERT INTO activity (type, message, time) VALUES (?, ?, ?)').run(
-            'user', `New user registered: ${name}`, new Date().toLocaleString()
+        await query(
+            `INSERT INTO activity (type, message, time, user_id, user_name) 
+             VALUES ($1, $2, $3, $4, $5)`,
+            ['user', `New user registered: ${name}`, new Date().toLocaleString(), null, name]
         );
-		*/
+
         res.status(201).json({ message: 'Account created successfully' });
 
     } catch (err) {
@@ -61,21 +56,21 @@ router.post('/register', (req, res) => {
 });
 
 // ========== LOGIN ==========
-router.post('/login', (req, res) => {
+router.post('/login', async (req, res) => {
     try {
         let { email, password } = req.body;
 
         // تحويل الإيميل إلى حروف صغيرة
         if (email) email = email.toLowerCase().trim();
 
-        console.log('Login attempt:', email);  // للتشخيص فقط، يمكن إزالته لاحقاً
+        console.log('Login attempt:', email);  // للتشخيص فقط
 
         if (!email || !password) {
             return res.status(400).json({ error: 'Email and password required' });
         }
 
-        const db = getDB();
-        const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
+        const result = await query('SELECT * FROM users WHERE email = $1', [email]);
+        const user = result.rows[0];
 
         if (!user) {
             return res.status(401).json({ error: 'Invalid credentials' });
@@ -104,15 +99,12 @@ router.post('/login', (req, res) => {
             }
         });
 
-        // تسجيل النشاط
-        /*
-		db.prepare('INSERT INTO activity (type, message, time) VALUES (?, ?, ?)').run(
-            'login', `${user.name} logged in`, new Date().toLocaleString()
+        // تسجيل النشاط (غير متزامن، لا ننتظر النتيجة)
+        await query(
+            `INSERT INTO activity (type, message, time, user_id, user_name) 
+             VALUES ($1, $2, $3, $4, $5)`,
+            ['login', `${user.name} logged in`, new Date().toLocaleString(), user.id, user.name]
         );
-		*/
-		db.prepare('INSERT INTO activity (type, message, time, user_id, user_name) VALUES (?, ?, ?, ?, ?)').run(
-			'login', `${user.name} logged in`, new Date().toLocaleString(), user.id, user.name
-		);
 
     } catch (err) {
         console.error('Login error:', err);

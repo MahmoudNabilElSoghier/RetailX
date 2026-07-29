@@ -521,6 +521,35 @@ const translations = {
         uncategorizedText: "Uncategorized",
         productsText: "products",
         daysText: "days",
+		
+		employeesTitle: "Employee Management",
+		addEmployeeText: "Add Employee",
+		attendanceTitle: "Attendance & Time Tracking",
+		syncText: "Sync Now",
+		payrollTitle: "Payroll Management",
+		calculateText: "Calculate",
+		devicesTitle: "Biometric Devices",
+		
+		navDevicesText: "Devices",
+		devicesTitle: "Biometric Devices",
+		addDeviceText: "Add Device",
+		
+		empDocsLabel: "Employee Documents",
+		addDocBtn: "Add Document",
+		docAcceptedHint: "Accepted: images, PDF. Max 5MB.",
+		productTemplateLabel: 'Product Template',
+        sizeLabel: 'Size',
+        colorLabel: 'Color',
+        purchasePriceLabel: 'Purchase Price',
+        hasExpiryLabel: 'Has Expiry Date',
+        locationLabel: 'Location',
+        // للتعديل
+        editPurchasePriceLabel: 'Purchase Price',
+        editSizeLabel: 'Size',
+        editColorLabel: 'Color',
+        editTemplateLabel: 'Product Template',
+        editLocationLabel: 'Location',
+        editExpiryDateLabel: 'Expiry Date',
     },
     
     ar: {
@@ -1042,5 +1071,34 @@ const translations = {
         uncategorizedText: "غير مصنف",
         productsText: "منتجات",
         daysText: "أيام",
+		
+		employeesTitle: "إدارة الموظفين",
+		addEmployeeText: "إضافة موظف",
+		attendanceTitle: "الحضور والانصراف",
+		syncText: "مزامنة الآن",
+		payrollTitle: "إدارة المرتبات",
+		calculateText: "حساب",
+		devicesTitle: "أجهزة البصمة",
+		
+		navDevicesText: "أجهزة البصمة",
+		devicesTitle: "أجهزة البصمة",
+		addDeviceText: "إضافة جهاز",
+		
+		empDocsLabel: "مستندات الموظف",
+		addDocBtn: "إضافة مستند",
+		docAcceptedHint: "مقبول: صور، PDF. الحد الأقصى ٥ ميجابايت.",
+		productTemplateLabel: 'Product Template',
+        sizeLabel: 'Size',
+        colorLabel: 'Color',
+        purchasePriceLabel: 'Purchase Price',
+        hasExpiryLabel: 'Has Expiry Date',
+        locationLabel: 'Location',
+        // للتعديل
+        editPurchasePriceLabel: 'Purchase Price',
+        editSizeLabel: 'Size',
+        editColorLabel: 'Color',
+        editTemplateLabel: 'Product Template',
+        editLocationLabel: 'Location',
+        editExpiryDateLabel: 'Expiry Date',
     }
 };
